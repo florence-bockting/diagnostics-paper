@@ -1,0 +1,10 @@
+# Private: LLM working notes and literature PDFs
+llm/
+literature/
+.vscode/
+
+# Build output
+paper/.quarto/
+paper/main.pdf
+paper/main.tex
+paper/length_report.md

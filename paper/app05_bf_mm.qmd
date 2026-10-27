@@ -1,0 +1,28 @@
+## Moment matching for brute force {#sec-bf-mm}
+
+<!-- Why: details of the brute force + MM results, moved from Sec 4.3
+     (Florence, round 66). | Follows from: @sec-framework-mm. -->
+We apply moment matching to brute force as defined in
+@sec-framework-mm: only on folds where
+$|\mathrm{bias}_{\mathrm{pred},i}| > 1$ nat or
+$\hat{k}_{\mathrm{bf}} > 1$, and a matched estimate is kept only when
+$\hat{k}_{\mathrm{mm}} \leq 0.7$. <!-- nb 2.2, 3.5 -->
+
+On roaches_p, the error changes from $-17.9$ to $-0.44$ nat, and all runs
+are trusted.
+On phase2a, it changes from $-77.1$ to $-0.90$ nat, and 83% of runs are
+trusted, some of them wrongly. <!-- R19 -->
+On the other cells, moment matching changes the estimate by at most
+0.08 nat.
+On the pupil cells, $\hat{k}_{\mathrm{mm}}$ never falls below 0.7, so no
+matched estimate is kept and moment matching cannot help.
+On the 81 folds where a matched estimate was kept, the accepted transform
+was always the simplest one, a shift of the mean. <!-- nb 3.5, A.5 -->
+
+The two rules are essential.
+On a fold with an extreme tail, the shift can move the draws into a region
+where the leave-fold-out posterior has little mass, and the matched
+estimate then has a large downward bias, in the same direction as brute
+force. <!-- nb 2.2 -->
+Applied to every fold of roaches and always kept, moment matching changes
+the error from $-0.55$ to $-12.67$ nat. <!-- R19; nb 3.5 -->

@@ -1,0 +1,79 @@
+---
+title: "Cross-validation diagnostics"
+subtitle: "Who checks the reference?"
+author:
+  - name: Aki Vehtari
+  - name: Florence Bockting
+date: today
+abstract: |
+  Cross-validation (CV) for Bayesian models is computed from a finite number of
+  posterior draws, so every CV estimate has a Monte Carlo error. Current
+  diagnostics check each fold separately, and brute force, which refits the model
+  once for every fold, usually serves as the reference. We give every CV method a
+  self-diagnostic: an estimate of the error of the total CV estimate, with a bias
+  predictor of known sign, and a trust rule that decides whether the estimate can
+  be trusted. In 100 runs on each of 37 combinations of models and data sets, we
+  check whether these self-diagnostics are calibrated. Brute force can fail in
+  specific scenarios, but its self-diagnostic flags these cases, and the new CV
+  bridge method provides a more accurate reference. We also introduce balanced
+  mixture importance sampling and, based on our results, propose a practical
+  workflow that tells a user what to do when a self-diagnostic flags a problem.
+format:
+  pdf:
+    documentclass: article
+    papersize: a4
+    fontsize: 11pt
+    geometry: margin=2.5cm
+    number-sections: true
+    number-depth: 2
+    toc: false
+    colorlinks: true
+    keep-tex: false
+    fig-pos: "htbp"
+bibliography: references.bib
+link-citations: true
+shift-heading-level-by: -1
+crossref:
+  sec-prefix: Section
+  fig-prefix: Figure
+  tbl-prefix: Table
+---
+
+<!-- Build: ./build.sh (renders this file to main.pdf and writes
+     length_report.md). Each section lives in its own file below. -->
+
+{{< include 01_introduction.qmd >}}
+
+{{< include 02_background.qmd >}}
+
+{{< include 03_methods.qmd >}}
+
+{{< include 04_experiments.qmd >}}
+
+{{< include 05_workflow.qmd >}}
+
+{{< include 06_discussion.qmd >}}
+
+## Code availability {.unnumbered}
+
+The R package loobench implements every method of this paper and reruns all
+experiments, and the case-study notebook *Cross-validation diagnostics* by
+Aki Vehtari and Florence Bockting computes the figures and tables from its
+results.
+[TODO: add the public URLs of loobench and of the notebook
+(https://users.aalto.fi/~ave/cv_diagnostics/cv_diagnostics.html).]
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include app01_notation.qmd >}}
+
+{{< include app02_cells.qmd >}}
+
+{{< include app03_methods_table.qmd >}}
+
+{{< include app04_ymax.qmd >}}
+
+{{< include app05_bf_mm.qmd >}}

@@ -1,0 +1,61 @@
+## Motivation {#sec-intro}
+
+<!-- Claim IDs refer to claims_ledger.md. -->
+<!-- TODO: check all citation keys against the project .bib. -->
+
+After fitting a Bayesian model we usually want to know how well it predicts
+new data, either to evaluate the model on its own or to choose between
+several models [@vehtari_practical_2017].
+For this purpose, the data are often split into a training set, used to fit
+the model, and a test set, the new data, used to evaluate its predictive
+performance.
+New data, however, are not always available, and *cross-validation* (CV)
+therefore evaluates the predictive performance of a model with the training
+data: it leaves out part of the data, the *fold*, fits the model to the
+rest, and evaluates the predictive density of the fold.
+
+The direct way to compute CV, *brute force*, refits the model once for every
+fold.
+It is often considered the "gold standard", but it is also computationally
+expensive.
+*Importance sampling* avoids the refits by reweighting the draws from the
+full-data posterior so that they represent the posterior without the fold.
+These weights, however, can be unstable and can even have infinite variance
+[@vehtari_practical_2017].
+*Pareto smoothed importance sampling* (PSIS) stabilizes them and provides a
+diagnostic, *Pareto-$\hat{k}$*, that warns when the reweighting for a fold
+is not reliable [@vehtari_pareto_2024]. <!-- L21 -->
+
+Diagnostics are crucial for the practical use of CV methods, because without
+them a user cannot know whether to trust a CV estimate. Current practice relies
+mainly on fold-wise diagnostics, such as Pareto-$\hat{k}$, which checks the
+reliability of each fold. Diagnostics that check the reliability and bias of
+the total CV estimate have received less attention. Developing them requires
+new error estimates and a reference value against which these estimates can be
+calibrated. In CV, brute force usually serves as this reference
+[@vehtari_bayesian_2016; @vehtari_practical_2017; @riha_approximating_2026],
+but @paananen_implicitly_2021 already showed that the brute force estimate can
+itself be biased, for example when one observation is an outlier. This raises
+the question of whether brute force is a good reference and whether better
+reference values can be found.
+<!-- L20, L28, L1, L16 -->
+
+In this paper, we give every CV method a *self-diagnostic*: an estimate of the
+error of its total CV estimate, together with a *trust rule* that decides
+whether the estimate can be trusted. We check on 37 combinations of models and
+data sets whether these self-diagnostics are calibrated. We show that brute
+force can be wrong but that its self-diagnostic flags these cases, and that a
+new method, the *CV bridge*, gives a more accurate reference. We also introduce
+a balanced variant of mixture importance sampling, which is more accurate on
+most of our cases. Finally, we combine the results into a workflow that starts
+with the cheapest method and says what to do when a self-diagnostic flags a
+problem.
+
+The rest of the paper is organized as follows: @sec-background reviews the CV
+methods in use today and their diagnostics. @sec-framework develops the
+self-diagnostic and the trust rule, and introduces two new variants of CV
+methods. @sec-experiments checks whether the self-diagnostic is calibrated, for
+the existing and the new CV methods. @sec-workflow turns the results into a
+practical workflow, and @sec-discussion discusses our findings and their
+limitations. Appendix [-@sec-methods-table] summarizes the diagnostics of
+every method, and Appendix [-@sec-notation] lists the notation.

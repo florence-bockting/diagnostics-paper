@@ -1,0 +1,55 @@
+```{=latex}
+\appendix
+```
+
+## Notation and abbreviations {#sec-notation}
+
+<!-- Why: a dense paper needs one place to look up symbols and terms
+     (Higham: key definitions easy to find). | Follows from: -
+     Generated from notation.md and the style guide; keep in sync. -->
+
+| Symbol or term | Meaning | Defined in |
+|:------------------|:------------------------------------------|:------------|
+| CV; LOO, LOGO | cross-validation; leave-one-out, leave-one-group-out | @sec-intro, @sec-background-elpd |
+| elpd, $\mathrm{elpd}_i$ | sum over folds of $\log p(y_i \mid y_{-i})$; fold term | @sec-background-elpd |
+| $y$; $y_i$, $y_{-i}$ | data; left-out observation and the data without it | @sec-background-elpd |
+| $i$, $n$ | fold index; number of folds (LOO) | @sec-background-elpd |
+| $g$, $y_g$, $y_{-g}$ | group index (LOGO); data of group $g$ and the data without it | @sec-background-elpd |
+| $\theta$; $b_g$, $\phi$ | all parameters; group-specific and shared parameters | @sec-background-elpd |
+| $p(\theta \mid y_{-i})$ | leave-fold-out posterior | @sec-background-elpd |
+| $p(y_g \mid \phi)$ | likelihood of group $g$ with $b_g$ integrated out | @sec-background-elpd |
+| $S$ | number of posterior draws per run (4000; 16000 for the references) | @sec-background-bf, @sec-testbed-cells |
+| $s$, $\theta_s$ | draw index; draw $s$ | @sec-background-bf |
+| $\hat{p}_i$ | a method's estimate of $p(y_i \mid y_{-i})$ | @sec-background-bf |
+| $a_{i,s}$, $\bar{a}_i$ | values computed from draw $s$ for fold $i$; their Monte Carlo mean | @sec-framework-diag |
+| MCSE; $\mathrm{mcse}_i$; $\mathrm{mcse}_u$, $\mathrm{mcse}_{v,i}$ | Monte Carlo standard error; MCSE of fold term $i$; MCSEs of the two MixIS terms | @sec-background-bf, @sec-framework-diag |
+| $w_{i,s}$, $\tilde{w}_{i,s}$ | importance weight; smoothed weight scaled to sum to one | @sec-background-psis, @sec-framework-diag |
+| GPD; $M$; $c$, $\hat{\sigma}$ | generalized Pareto distribution; number of largest values in the tail fit; its threshold and scale | @sec-background-psis, @sec-framework-diag |
+| Pareto-$\hat{k}$ | shape of the generalized Pareto tail fit; $\hat{k}_{\mathrm{psis}}$ (PSIS weights), $\hat{k}_{\mathrm{bf}}$ (brute force values), $\hat{k}_{\mathrm{mm}}$, $\hat{k}_w$ (after moment matching), $\hat{k}(u)$ (MixIS common weights) | @sec-background-psis, @sec-framework-diag, @sec-framework-mm |
+| MM | moment matching | @sec-background-mm |
+| MixIS; $q_{\mathrm{mix}}$ | mixture importance sampling; its mixture proposal | @sec-background-mixis |
+| $u_s$, $v_{i,s}$ | common weights and fold weights of MixIS | @sec-background-mixis, @sec-framework-diag |
+| $q_1$, $q_2$; $Z_1$, $Z_2$; $h$ | unnormalized densities; their normalizing constants; bridge function | @sec-background-bridge |
+| conditional, integrated | computation that samples $b_g$ / integrates it out | @sec-integration |
+| run; $r$, $R$ | one computation with one set of draws; run index; 100 runs | @sec-background-bf, @sec-testbed-cells |
+| $m$; $\widehat{\mathrm{elpd}}_m$, $\widehat{\mathrm{elpd}}_{m,i}$ | method; its estimate of the elpd and of fold term $i$ in one run | @sec-framework-diag |
+| superscript bf, psis, mixis, bridge | quantity of that method, e.g. $\widehat{\mathrm{elpd}}_i^{\mathrm{bf}}$, $\mathrm{mcse}_i^{\mathrm{psis}}$ | @sec-framework-diag |
+| self-diagnostic; reliability checks; trust rule | error estimate with its checks; tests of whether the error estimate can be believed; decision trusted or not trusted | @sec-problem, @sec-framework-diag |
+| $\mathrm{mcse}_{\mathrm{total}}$ | MCSE of the elpd estimate | @sec-framework-diag |
+| $\mathrm{bias}_{\mathrm{pred}}$; $\mathrm{rmse}_{\mathrm{pred}}$ | bias predictor; predicted RMSE | @sec-framework-diag |
+| asymmetric interval | 95% interval for the error, wider on the side of $\mathrm{bias}_{\mathrm{pred}}$ | @sec-framework-diag |
+| IJ; $\psi_{i,s}$, $\psi_s$; $\psi^{\mathrm{f}}_{i,s}$, $\psi^{\mathrm{l}}_{i,s}$ | infinitesimal jackknife; influence of draw $s$ on fold $i$ and on the total; influences of the full-data and leave-fold-out draws in the CV bridge | @sec-framework-diag, @sec-methods-new |
+| RSS | root sum of squares of the fold MCSEs | @sec-framework-diag |
+| ESS, relESS; $\mathrm{relESS}_i$ | effective sample size; ESS divided by $S$; relESS of the values $p(y_i \mid \theta_s)$ | @sec-framework-diag |
+| truncGPD; $y_{\max}$; $\tau$, $\tau_S$, $\tau_{\mathrm{eff}}$ | truncated generalized Pareto MCSE; upper bound of $p(y_i \mid \theta_s)$; truncation points | @sec-framework-diag |
+| $q_{\mathrm{full}}$, $q_{\mathrm{loo}}$; $\hat{\lambda}_i$; $\theta^{\mathrm{f}}_s$, $\theta^{\mathrm{l}}_s$; $\omega_{\mathrm{f}}$, $\omega_{\mathrm{l}}$; $N_{i,s}$, $D_{i,s}$ | unnormalized full-data and leave-fold-out posteriors; CV bridge estimate of $p(y_i \mid y_{-i})$; full-data and leave-fold-out draws; ESS shares; terms of the estimate | @sec-methods-new |
+| cross-density gap $g_i$; MM-mean; $\tilde{\theta}^{\mathrm{f}}_s$, $\tilde{\lambda}_i$ | overlap measure of the CV bridge; shift of the full-data draws; shifted draws and the estimate computed with them | @sec-methods-new |
+| $\mathrm{ESS}(u)$ | ESS of the common weights of MixIS | @sec-framework-diag |
+| $\alpha_i$; $\pi_i$; $m_\alpha$ | balancing weights; mixture share of fold $i$; balanced mixture sum | @sec-methods-new |
+| $L$, $J$ | points and randomizations of the importance sampling correction of the Laplace approximation | @sec-integration |
+| cell; base cell, integrated cell | one model and data set; the model with $b_g$ sampled, and with $b_g$ integrated out | @sec-testbed-cells |
+| $\mathrm{err}_r$; $\mathrm{elpd}_{\mathrm{ref}}$ | error of run $r$; reference value (mean of 100 reference runs) | @sec-testbed-cells |
+| realized bias, SD, RMSE; coverage; trusted % | over 100 runs against the reference; share of runs with $\mathrm{err}_r$ inside an interval; share of trusted runs | @sec-testbed-cells |
+
+: Notation and abbreviations, with the section where each is defined.
+{#tbl-notation}
