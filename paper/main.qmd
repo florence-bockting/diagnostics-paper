@@ -39,9 +39,6 @@ crossref:
   tbl-prefix: Table
 ---
 
-<!-- Build: ./build.sh (renders this file to main.pdf and writes
-     length_report.md). Each section lives in its own file below. -->
-
 {{< include 01_introduction.qmd >}}
 
 {{< include 02_background.qmd >}}
@@ -56,12 +53,14 @@ crossref:
 
 ## Code availability {.unnumbered}
 
-The R package loobench implements every method of this paper and reruns all
-experiments, and the case-study notebook *Cross-validation diagnostics* by
-Aki Vehtari and Florence Bockting computes the figures and tables from its
-results.
-[TODO: add the public URLs of loobench and of the notebook
-(https://users.aalto.fi/~ave/cv_diagnostics/cv_diagnostics.html).]
+The case-study notebook *Cross-validation diagnostics* is the supplementary
+material of this paper. It gives the derivations, the per-cell results of every
+method and the code that produces the figures, from the results of the R package
+loobench, which implements every method of this paper.
+The notebook uses some earlier names for the same quantities.
+[TODO: URL and archived version (DOI) of the notebook
+(https://users.aalto.fi/~ave/cv_diagnostics/cv_diagnostics.html) and of
+loobench.]
 
 ## References {.unnumbered}
 

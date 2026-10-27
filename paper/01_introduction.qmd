@@ -1,6 +1,5 @@
 ## Motivation {#sec-intro}
 
-<!-- Claim IDs refer to claims_ledger.md. -->
 <!-- TODO: check all citation keys against the project .bib. -->
 
 After fitting a Bayesian model we usually want to know how well it predicts
@@ -24,7 +23,7 @@ These weights, however, can be unstable and can even have infinite variance
 [@vehtari_practical_2017].
 *Pareto smoothed importance sampling* (PSIS) stabilizes them and provides a
 diagnostic, *Pareto-$\hat{k}$*, that warns when the reweighting for a fold
-is not reliable [@vehtari_pareto_2024]. <!-- L21 -->
+is not reliable [@vehtari_pareto_2024].
 
 Diagnostics are crucial for the practical use of CV methods, because without
 them a user cannot know whether to trust a CV estimate. Current practice relies
@@ -38,7 +37,6 @@ but @paananen_implicitly_2021 already showed that the brute force estimate can
 itself be biased, for example when one observation is an outlier. This raises
 the question of whether brute force is a good reference and whether better
 reference values can be found.
-<!-- L20, L28, L1, L16 -->
 
 In this paper, we give every CV method a *self-diagnostic*: an estimate of the
 error of its total CV estimate, together with a *trust rule* that decides

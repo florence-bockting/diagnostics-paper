@@ -4,10 +4,6 @@
 
 ## Notation and abbreviations {#sec-notation}
 
-<!-- Why: a dense paper needs one place to look up symbols and terms
-     (Higham: key definitions easy to find). | Follows from: -
-     Generated from notation.md and the style guide; keep in sync. -->
-
 | Symbol or term | Meaning | Defined in |
 |:------------------|:------------------------------------------|:------------|
 | CV; LOO, LOGO | cross-validation; leave-one-out, leave-one-group-out | @sec-intro, @sec-background-elpd |

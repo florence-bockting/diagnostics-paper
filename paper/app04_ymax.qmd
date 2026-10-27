@@ -1,14 +1,10 @@
 ## Choice of the upper bound $y_{\max}$ {#sec-ymax}
 
-<!-- Why: the comparison of bounds behind the final rule of Sec 3.1
-     (Florence, round 66: only the final rule in the main text).
-     | Follows from: the brute force self-diagnostic. -->
 The truncGPD MCSE of brute force needs an upper bound $y_{\max}$ on the
 values $p(y_i \mid \theta_s)$ (@sec-framework-diag).
 We use the smallest of the physical or soft bound and the full-data
 maximum $\max_s p(y_i \mid \theta^{\mathrm{f}}_s)$.
 This appendix shows why the full-data maximum is needed.
-<!-- nb App. A.4 -->
 
 The physical and soft bounds depend only on the data model.
 On folds with a strong influence, they can be orders of magnitude larger
@@ -19,7 +15,7 @@ product of the largest densities is much larger than the joint density of
 the group under the posterior.
 Without the left-out data, the leave-fold-out posterior usually moves away
 from $y_i$, so its largest value of $p(y_i \mid \theta_s)$ usually stays
-below the full-data maximum. <!-- nb App. A.4 -->
+below the full-data maximum.
 
 @fig-ymax compares the two choices on every cell with a brute force
 result.
@@ -31,7 +27,7 @@ With the full-data maximum, the prediction is close to the realized RMSE.
 On the well-behaved LOO cells, the two bounds coincide.
 On phase2a, both bounds give too small a prediction, because the
 full-data posterior puts almost no mass where the left-out observation is
-likely. <!-- nb App. A.4, Fig. 17 -->
+likely.
 [TODO Aki: the notebook text says that both bounds underpredict on the
 pupil cells and that the physical/soft bound overpredicts up to about 8
 times. Figure 17 shows about 11 times on verbagg_group, both bounds
@@ -42,4 +38,4 @@ pupil_sigma_group. Which is current?]
 bound alone (open circles) and with the final bound $y_{\max}$ (filled
 circles), per cell ($S = 4000$, 100 runs); log scale; dashed line: 1,
 calibrated; right of it, the error is overpredicted.
-<!-- nb Figure 17 -->](figs/nb17_ymax.png){#fig-ymax width=80%}
+](figs/nb17_ymax.png){#fig-ymax width=80%}

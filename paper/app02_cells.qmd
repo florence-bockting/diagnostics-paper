@@ -1,7 +1,5 @@
 ## The cells of the experiments {#sec-cells}
 
-<!-- Why: the full list of cells, referred to from Sec 5.1 (user, round 34:
-     the overview table belongs in the appendix). | Follows from: - -->
 @tbl-cells lists the 37 cells of @sec-experiments, which @sec-testbed-cells
 describes.
 
@@ -55,8 +53,6 @@ overlap on only 1 or 2 of the 20 folds, so their references are computed on
 the integrated model.
 {#tbl-cells}
 
-<!-- nb App. A.3 Table 4 -->
-
 @tbl-int-cells gives the integration rule of each integrated LOGO cell
 (@sec-integration).
 A moment-matched Gauss--Hermite rule centers and scales its nodes by the
@@ -80,4 +76,3 @@ one-dimensional quadrature. {#tbl-int-cells}
 The importance sampling correction of the Laplace approximation uses $L = 64$
 points and $J = 2$ randomizations per draw and group, that is, 128 evaluations
 of the integrand plus a few to set the proposal.
-<!-- nb tbl-int-cells (sec-app-timing) -->

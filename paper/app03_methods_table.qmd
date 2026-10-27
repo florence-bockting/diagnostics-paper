@@ -1,8 +1,5 @@
 ## The self-diagnostic of every method {#sec-methods-table}
 
-<!-- Why: one place to look up how every method is checked; the paper is
-     dense, and the methods differ in detail. | Follows from: the parts
-     are defined. -->
 @tbl-methods collects, for every method of this paper, how it computes
 each part of its self-diagnostic (@sec-framework).
 
