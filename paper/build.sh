@@ -36,7 +36,7 @@ def pdf_pages(path):
             return None
 
 rows, total = [], 0
-included = re.findall(r"include (\S+\.qmd)", open("main.qmd").read())
+included = ["main.qmd"]
 for f in included:
     w = words(f); total += w
     todo = len(re.findall(r"TODO", open(f, encoding="utf-8").read()))
