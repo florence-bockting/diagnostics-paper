@@ -85,7 +85,8 @@ whether the estimate can be trusted. We check on 37 combinations of models and
 data sets whether these self-diagnostics are calibrated. We show that brute
 force can be wrong but that its self-diagnostic flags these cases, and that a
 new method, the *CV bridge*, gives a more accurate reference. We also introduce
-a balanced variant of mixture importance sampling, which is more accurate on
+a balanced variant of mixture importance sampling (MixIS), which is more accurate than
+the original MixIS on
 most of our cases. Finally, we combine the results into a workflow that starts
 with the cheapest method and says what to do when a self-diagnostic flags a
 problem.
@@ -190,7 +191,7 @@ a new *run*, the estimate changes.
 Because every fold has its own MCMC run, the Monte Carlo errors of the fold
 terms are independent of each other, so the variance of the estimated elpd
 is the sum of the variances of the fold terms [@cooper_bayesian_2024].
-For the methods below, which use the same draws for all folds, this is not
+For the methods which use the same draws for all folds this is not
 true, and @sec-framework-diag shows why the difference matters.
 
 Brute force is usually treated as exact, and in practice it is rarely
@@ -204,27 +205,27 @@ whether an estimate can be trusted.
 Brute force, however, can itself be biased.
 @paananen_implicitly_2021 fitted a normal model to data with one outlier,
 a case where the leave-one-out value is known analytically, and found
-brute force increasingly biased as the outlier grew.
+brute force increasingly biased as the magnitude of the outlier increased.
 They used Pareto-$\hat{k}$ as a diagnostic for brute force, and it flagged
 these runs.
 @riha_approximating_2026, in contrast, observed brute force estimates that
 stayed close to their reference while Pareto-$\hat{k}$ exceeded its
-threshold, and concluded that other diagnostics may be needed.
-Pareto-$\hat{k}$ sees that the tail of the values $p(y_i \mid \theta_s)$ is
-heavy, but not where the tail ends, so it cannot tell how large the error
-is.
+canonical threshold 0.7, and concluded that other diagnostics may be needed.
+Pareto-$\hat{k}$ sees that the observed values $p(y_i \mid \theta_s)$ look like
+coming from a heavy tailed distribution, but if that tail has unknown finite support,
+it cannot tell how large the error is.
 
 ### Importance sampling: PSIS {#sec-background-psis}
 
 Importance sampling avoids the refits by using the draws from the full-data
-posterior instead.
+posterior.
 In this role the full-data posterior is the *proposal*, the distribution
 the draws come from.
 The full-data posterior is the leave-fold-out posterior multiplied by the
 likelihood of the left-out observation, up to a constant, so dividing by
 $p(y_i \mid \theta_s)$ removes the contribution of fold $i$.
 Each draw therefore gets the weight $w_{i,s} \propto 1/p(y_i \mid \theta_s)$,
-and the estimate becomes
+and the estimate becomes (after some algebra)
 $$
 \hat{p}_i =
   \left( \frac{1}{S} \sum_{s=1}^{S} \frac{1}{p(y_i \mid \theta_s)}
@@ -233,12 +234,12 @@ $$
 a harmonic mean of the likelihood values.
 A harmonic mean is dominated by its smallest terms: a few draws under which
 $y_i$ is very unlikely get very large weights, and the weights can even have
-infinite variance [@silva_robust_2023; @vehtari_practical_2017].
+infinite variance [@vehtari_practical_2017; @silva_robust_2023].
 Such draws are common when the full-data posterior and the leave-fold-out
 posterior are very different, which is typical for highly influential
 observations [@vehtari_pareto_2024], and for the same reason importance
 sampling often fails in LOGO, where a fold contains many observations
-[@vehtari_bayesian_2002; @cooper_bayesian_2024].
+[@vehtari_bayesian_2002; @cooper_bayesian_2024; @riha_approximating_2026].
 
 Pareto smoothed importance sampling (PSIS) reduces the influence of the
 largest weights [@vehtari_pareto_2024].
@@ -253,22 +254,20 @@ For folds with Pareto-$\hat{k} > 0.7$, @vehtari_practical_2017 recommend
 refitting.
 The loo package also reports an MCSE for each fold term and combines them
 into an MCSE of the total as if the fold errors were independent
-[@vehtari_loo_2022].
-Pareto-$\hat{k}$, however, checks each fold separately, and the MCSE of the
-total ignores that all folds use the same draws.
-@sec-framework-diag estimates the error of the total, including the
-correlation between folds, and @sec-fast-psis tests it.
+[@vehtari_loo_2022], which ignores that all folds use the same full data 
+posterior draws. @sec-framework-diag estimates the error of the total,
+including the correlation between folds, and @sec-fast-psis tests it.
 
 ##### Moment matching {#sec-background-mm}
 
 *Moment matching* (MM) tries to repair the importance sampling of a fold
 without a refit [@paananen_implicitly_2021].
-The weights already tell where the leave-fold-out posterior lies: the
-weighted mean of the draws estimates its mean.
+The weighted mean of the draws can be used to estimate mean of
+leave-fold-out posterior.
 MM shifts the draws so that their mean equals this weighted mean; if that is
-not enough, it also rescales them so that their variances match, and finally
+not enough, it also rescales the draws so that their variances match, and finally
 it matches their covariance.
-After each step the weights are recomputed for the moved draws, and
+After each step the weights are recomputed for the transformed draws, and
 Pareto-$\hat{k}$ decides whether to continue.
 @paananen_implicitly_2021 combine the steps into a stepwise algorithm: use
 PSIS when Pareto-$\hat{k}$ is small, use MM when it is not, and refit when MM
@@ -327,39 +326,45 @@ efficiency, but they give no rule for choosing them and use equal weights.
 While the advantages of MixIS are well understood, @silva_robust_2023
 propose no MCSE or diagnostic for it, so a user cannot decide whether to
 trust its estimate.
-@sec-framework-diag provides one, @sec-methods-new makes the mixture more
+@sec-framework-diag provides new diagnostic, balanced variant introduced
+in @sec-methods-new makes MixIS more
 robust, and @sec-fast-mixis and @sec-balanced-results evaluate both.
 
 ### Bridge sampling {#sec-background-bridge}
 
 The leave-fold-out predictive density can also be written as the ratio of
-two *normalizing constants*.
-The normalizing constant of $p(\theta)\, p(y \mid \theta)$ is the
-*marginal likelihood* $p(y)$, the probability of the data averaged over the
-prior, that of $p(\theta)\, p(y_{-i} \mid \theta)$ is
-$p(y_{-i})$, and their ratio is $p(y_i \mid y_{-i})$.
-Bridge sampling estimates such a ratio from draws of both distributions
-[@meng_simulating_1996].
-For two unnormalized densities $q_1$ and $q_2$ with normalizing constants
+two *marginal likelihoods* 
+$$
+p(y_i \mid y_{-i}) = \frac{p(y)}{p(y_{-i})},
+$$
+where $p(y) = \int p(\theta)\, p(y \mid \theta) d\theta$ and 
+$p(y_{-i}) = \int p(\theta)\, p(y_{-i} \mid \theta) d\theta$.
+Marginal likelihoods are also the normalizing constants for the posterior
+distributions.
+We can estimate normalizing constants with bridge sampling 
+[@meng_simulating_1996; @gronau_tutorial_2017].
+For two unnormalized distributions $q_1$ and $q_2$ with normalizing constants
 $Z_1$ and $Z_2$,
 $$
-\frac{Z_1}{Z_2} =
+\frac{p}{Z_2} =
   \frac{\mathrm{E}_{2}\!\left[ q_1(\theta)\, h(\theta) \right]}
        {\mathrm{E}_{1}\!\left[ q_2(\theta)\, h(\theta) \right]}
 $$
 for any function $h$, the *bridge function*, for which both
 expectations are finite and the denominator is not zero; $\mathrm{E}_1$ and
-$\mathrm{E}_2$ are expectations under the two normalized densities.
+$\mathrm{E}_2$ are expectations under the two normalized distributions. By selecting one
+of the distributions such that it has known normalizing constant 1, the normalizing
+constant for the other distribution can be computed. A common choice a normal distribution
+with mean and covariance matched to posterior draws from the target distribution.
 Importance sampling is the special case $h = 1/q_2$, which needs draws from
 only one of the two distributions.
 @meng_simulating_1996 give the bridge function with the smallest asymptotic
-error, compute the estimate by a simple iteration, and show that using both
-sets of draws can reduce the error by orders of magnitude when the two
+error, compute the estimate by a simple iteration, and show that using
+draws from both distributions can reduce the error by orders of magnitude when the two
 distributions are far apart.
 With this bridge function, each term of the two sample averages is bounded,
 so a few extreme draws cannot dominate the estimate; the method still
-requires the two distributions to overlap [@gronau_tutorial_2017;
-@meng_simulating_1996].
+requires the two distributions to overlap [@meng_simulating_1996; @gronau_tutorial_2017].
 When the overlap is poor, the draws can first be moved closer to each other,
 for example by a shift or a rescaling [@meng_simulating_1996].
 
@@ -367,18 +372,22 @@ for example by a shift or a rescaling [@meng_simulating_1996].
 the autocorrelation of MCMC draws, and show that it is reliable when it is
 below 0.3.
 They also found that Pareto-$\hat{k}$, computed on the terms of the bridge
-estimator, is not a useful diagnostic.
-In CV, bridge sampling has so far been used for marginal likelihoods: for
-$p(y)$ and $p(y_{-g})$ in brute force + bridge sampling, and for
-$p(y_g \mid \phi)$ at each posterior draw of $\phi$, combined with PSIS
-[@riha_approximating_2026].
-So far, bridge sampling has thus been used in CV only to estimate marginal
-likelihoods, each against its own proposal, and not to bridge directly
-between the full-data and the leave-fold-out posterior, although brute
-force already provides draws from both.
-@sec-methods-new introduces such a direct bridge, the *CV bridge*, and
-@sec-reference-check shows that it is accurate enough to serve as the
-reference.
+estimator, is not a useful diagnostic for bridge sampling.
+
+@riha_approximating_2026 use bridge sampling with multivariate normal
+proposal distribution to estimate $p(y)$ and $p(y_{-g})$ to obtain
+reference value for LOGO-CV. @riha_approximating_2026 also investigate
+use of bridgesampling to get estimates of $p(y_g \mid \phi)$ at each
+posterior draw of $\phi$2, and these estimates are then used with
+PSIS.
+
+@sec-methods-new introduces such the *CV bridge* method, which uses
+the posterior draws from full data and leave-fold-out data posteriors
+and uses bridge iteration directly for the ratio $p(y)/p(y_{-i})$
+without additional normal approximations.  @sec-reference-check shows
+that CV bridge has lower variance than approach estimating the two
+marginal likelihoods separately, and that it is accurate enough to
+serve as the reference in the experiments.
 
 ### Problem statement {#sec-problem}
 
