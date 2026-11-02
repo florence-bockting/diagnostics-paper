@@ -528,7 +528,7 @@ values replaces $S$ because MCMC draws are autocorrelated.
 @eq-delta also holds for $-\log \bar{a}_i$ (PSIS). For
 $\log \bar{a}_i - \log \bar{b}_i$ (MixIS), it applies to both means, and their
 covariance enters as well; the MixIS paragraph gives the formula.
-@eq-delta works when the values $a_{i,s}$ are of similar size across the
+@eq-delta works when the values $a_{i,s}$ have similar magnitude across the
 draws. When a few draws give much larger values $a_{i,s}$ than all others,
 their distribution has a heavy upper tail. For brute force, where
 $a_{i,s} = p(y_i \mid \theta_s)$, this happens for example when $y_i$ is
@@ -562,9 +562,9 @@ where the expectation is over runs.
 When $\log \mathrm{E}[\bar{a}_i]$ is the target of the fold estimate, the
 logarithm of a mean is therefore biased downward, and minus the logarithm
 of a mean upward, for every finite $S$.
-Jensen's inequality gives the direction of this bias but not its size.
+Jensen's inequality gives the sign of this bias but not its magnitude.
 A second-order Taylor expansion of $\log \bar{a}_i$ around
-$\mathrm{E}[\bar{a}_i]$ gives the size,
+$\mathrm{E}[\bar{a}_i]$ gives the magnitude,
 $$
 \mathrm{E}\big[\log \bar{a}_i\big]
   \approx \log \mathrm{E}\big[\bar{a}_i\big]
@@ -578,7 +578,7 @@ $$
 $$ {#eq-biaspred}
 and the bias of the elpd is the sum of these fold biases.
 
-Now that we can predict not only the direction but also the size of the bias,
+Now that we can predict not only the sign but also the magnitude of the bias,
 it is tempting to correct the estimate by subtracting the predicted bias.
 We do not do this, for three reasons. First, the second-order
 term is accurate only when the bias is small. Second, under a heavy tail it
@@ -586,7 +586,7 @@ underestimates the bias, so the corrected estimate would still be biased.
 Third, the subtraction adds the Monte Carlo error of the predictor to the
 estimate. @sec-experiments shows how large the second effect can be.
 The sign of $\mathrm{bias}_{\mathrm{pred}}$, however, is useful even when
-its size is not.
+its magnitude is not.
 It enters the predicted RMSE, the trust rule, and an *asymmetric interval*
 for the error $\widehat{\mathrm{elpd}}_m - \mathrm{elpd}$ that is wider on
 the side of $\mathrm{bias}_{\mathrm{pred}}$,
@@ -624,7 +624,7 @@ and shape $\hat{k}$ [@vehtari_pareto_2024].
 Under the fitted GPD, the standardized tail value
 $X = 1 + \hat{k}\,(p(y_i \mid \theta_s) - c)/\hat{\sigma}$ follows a Pareto
 distribution.
-The values $p(y_i \mid \theta_s)$ are bounded, but when the bound lies
+The values $p(y_i \mid \theta_s)$ may be bounded, but when the bound lies
 beyond the observed draws, the draws behave as if the tail were unbounded,
 and $\hat{k}$ is positive [@vehtari_pareto_2024, Sec. 3.2.9].
 The draws therefore do not show where the bound is, so we supply it as an
@@ -643,9 +643,9 @@ $\mathrm{Var}_{\mathrm{trunc}}(p(y_i \mid \theta_s))$ in place of the
 sample variance,
 $$
 \mathrm{mcse}_{\mathrm{truncGPD},i}
-  = \frac{\sqrt{\mathrm{Var}_{\mathrm{trunc}}\big(p(y_i \mid \theta_s)\big)}}{\sqrt{S}\;\hat{p}_i} ,
+  = \frac{\sqrt{\mathrm{Var}_{\mathrm{trunc}}\big(p(y_i \mid \theta_s)\big)}}{\sqrt{S}\;\hat{p}_i}.
 $$
-the *truncated generalized Pareto MCSE* (truncGPD MCSE).
+We call this *truncated generalized Pareto MCSE* (truncGPD MCSE).
 The notebook (Code availability, section *Brute-force*) gives the truncated
 moments in full.
 
@@ -663,7 +663,7 @@ In LOGO, both bounds are products over the observations of the group.
 The third is the largest value of $p(y_i \mid \theta_s)$ over the full-data
 posterior draws; it keeps the first two from overstating the error when
 they lie far above any value the posterior supports.
-Appendix [-@sec-ymax] compares the bounds.
+Appendix [-@sec-ymax] provides more details and compares these bounds.
 
 On the probability scale, the mean is unbiased,
 $\mathrm{E}[\hat p_i] = p(y_i \mid y_{-i})$; its logarithm, the fold estimate,
@@ -676,7 +676,7 @@ with the truncGPD MCSE.
 At $\hat{k} > 1$, both $\tau_S$ and the full-data maximum grow with $S$,
 and with them the bias predictor, although the bias itself shrinks; the
 predictor then holds only for the $S$ at which it is computed.
-Brute force needs no reliability check, because the truncGPD MCSE already
+Brute force needs no additional reliability check, because the truncGPD MCSE already
 accounts for a heavy tail.
 
 ```{=latex}
@@ -797,8 +797,8 @@ plain brute force estimate.
 
 For PSIS, moment matching transforms the full-data draws of each fold with
 $\hat{k}_{\mathrm{psis}} > 0.7$ and repeats the importance sampling
-(@sec-background-mm).
-We use it only as a check, not as an estimator: the Pareto-$\hat{k}$ of the
+(@sec-background-mm). Based on the experimental results,
+we use it only as a check, not as an estimator. The Pareto-$\hat{k}$ of the
 new weights, $\hat{k}_w$, shows whether the leave-fold-out posterior can
 be reached from the full-data draws, and a fold with
 $\hat{k}_w < 0.7$ loses the warning of plain PSIS.
@@ -843,7 +843,7 @@ The $u$ term is the same for every fold (*common term*); the second,
 the *$v$ term*, has bounded weights $v_{i,s} \in [0, 1]$.
 
 The common term makes the fold errors strongly correlated, so the total
-MCSE needs the IJ.
+MCSE needs the IJ approach.
 Each draw has the influence
 $\psi_s = n\,(u_s - \bar{u})/\bar{u} - \sum_i (v_{i,s} - \bar{v}_i)/\bar{v}_i$
 on the total, where the first part counts the common term once per fold.
@@ -914,12 +914,13 @@ then its self-diagnostic in the scheme of @sec-framework-diag.
 
 Brute force uses the draws from the leave-fold-out posterior and ignores
 the draws from the full-data posterior, although both are available.
-The CV bridge uses both.
-It applies bridge sampling (@sec-background-bridge) to
+(@sec-background-bridge) described how bridge sampling with normal
+proposals can be used to estimate normalizing constants of 
+the full data posterior and leave-fold-out posterior.
+The CV bridge method estimates 
+$p(y_i \mid y_{-i})$ directly as the ratio of normalizing constants 
 $q_{\mathrm{full}}(\theta) = p(y \mid \theta)\,p(\theta)$ and
-$q_{\mathrm{loo}}(\theta) = p(y_{-i} \mid \theta)\,p(\theta)$, whose
-normalizing constants have the ratio $p(y_i \mid y_{-i})$
-[@meng_simulating_1996].
+$q_{\mathrm{loo}}(\theta) = p(y_{-i} \mid \theta)\,p(\theta)$
 With $S$ full-data draws $\theta^{\mathrm{f}}_s$, $S$ leave-fold-out draws
 $\theta^{\mathrm{l}}_s$ and the optimal bridge function of
 @meng_simulating_1996, the fold estimate is
@@ -939,14 +940,14 @@ $$ {#eq-bridge}
 where $\bar{N}_i$ and $\bar{D}_i$ are the means of $N_{i,s}$ and $D_{i,s}$
 over the draws, and $\hat{p}_i = \hat{\lambda}_i$.
 Because $\hat{\lambda}_i$ appears on both sides, a few fixed-point
-iterations find it.
+iterations are used to find it.
 The weights $\omega_{\mathrm{f}}$ and $\omega_{\mathrm{l}}$ are the shares
 of the two draw sets in their total ESS, which is the best weighting when
 the draws are autocorrelated.
 Up to the fixed-point iteration, the fold estimate is the difference of two
 logarithms of means, as in MixIS, with $a_{i,s} = N_{i,s}$ and
 $a_{i,s} = D_{i,s}$.
-Bridge sampling needs both densities on the same parameter space. We therefore
+CV bridge needs both densities on the same parameter space. We therefore
 sample each leave-fold-out posterior with the likelihood weight of the fold set
 to zero, which keeps the parameters $b_g$ of a left-out group in the model.
 We evaluate both densities on an unconstrained parameterization, including the
@@ -959,14 +960,14 @@ force.
 Unlike the values $p(y_i \mid \theta_s)$ of brute force, the terms are
 bounded, $N_{i,s} \leq 1/\omega_{\mathrm{f}}$ and
 $D_{i,s} \leq 1/(\omega_{\mathrm{l}} \hat{\lambda}_i)$, so a few extreme
-draws cannot dominate the estimate, and no tail model is needed
-[@gronau_tutorial_2017].
+draws cannot dominate the estimate [@gronau_tutorial_2017], and no tail model is needed
+[@@micaletto_bridge_2026].
 The fold MCSE is the bridge-sampling MCSE of @micaletto_bridge_2026, the
 delta method (@eq-delta) applied to the two means, each with the ESS of its
 own draws, mapped to the log scale as for PSIS; the two draw sets are
 independent, so the two means have no covariance.
 The full-data draws, however, enter every fold through $D_{i,s}$, so the
-fold errors are correlated, and the total MCSE needs the IJ.
+fold errors are correlated, and the total MCSE needs the IJ approach.
 The influences $\psi^{\mathrm{f}}_{i,s}$ of the full-data draws are summed
 over the folds before squaring, as in @eq-ij, whereas the influences
 $\psi^{\mathrm{l}}_{i,s}$ of the leave-fold-out draws belong to one fold
@@ -1157,9 +1158,6 @@ distribution of the effect, with 64 points scaled by its standard deviation.
 Gauss--Hermite quadrature, bridge sampling, and the *Laplace approximation*,
 which replaces the integrand by a normal approximation around its mode, each
 combined with PSIS.
-They recommend the Laplace approximation with PSIS as the default, although
-it can be biased, and mention an importance sampling correction of the
-Laplace approximation as a more expensive alternative.
 Every method that uses an approximate integral inherits the error of that
 approximation, a point we return to in @sec-integration-discussion.
 The other integrated methods (integrated brute force, integrated MixIS) are
@@ -1390,10 +1388,10 @@ The exceptions are gcse_n_group and sleep_group (realized RMSE 0.88 and
 On roaches, rejecting every run is right: its realized RMSE is 1.3 nat,
 because of the large random error.
 
-#### Does the self-diagnostic give the right size and direction of the error?
+#### Does the self-diagnostic give the right sign and and magnitude of the error?
 Where brute force is accurate, its truncGPD MCSE is close to the realized SD
 (left panel of @fig-bf-calib).
-The direction of the bias predictor is right: wherever brute force has a
+The sign of the bias predictor is right: wherever brute force has a
 relevant bias, it is downward, as predicted.
 @fig-bf-cover shows the share of runs in which the symmetric interval
 (circle) and the asymmetric interval (triangle) contain the error. On most
@@ -1408,7 +1406,7 @@ contains the error: asymmetric interval (triangle) and symmetric interval
 (circle), with Wilson intervals; dashed line: 0.95; trusted % after each cell name.
 ](figs/nb04_bf_coverage.png){#fig-bf-cover width=100%}
 
-The size of the bias predictor is not always right.
+The magnitude of the bias predictor is not always right.
 In the middle panel of @fig-bf-calib, a point below the diagonal shows a bias
 predictor that is too small. This is the case on phase2a ($-13$ against a
 realized $-77$ nat), where the full-data posterior puts almost no mass where
@@ -1491,7 +1489,7 @@ against realized MCSE, bias and RMSE, colored by trusted %; dashed line:
 identity.](figs/nb07_psis_calib.png){#fig-psis-calib
 width=100%}
 
-##### Does the self-diagnostic give the right size and direction of the error?
+##### Does the self-diagnostic give the right sign and magnitude of the error?
 Where PSIS is accurate, the total MCSE lies close to the realized SD (left
 panel).
 On the cells with many folds with $\hat{k}_{\mathrm{psis}} > 0.7$, it is too
@@ -1507,7 +1505,7 @@ The left panel shows the ratio of the total MCSE to the realized SD, where 1
 is exactly right.
 The IJ total lies at 0.92--1.18, the RSS at only 0.55--0.82.
 With the RSS, a 95% interval contains the error in only 78% of the runs,
-against 94% with the IJ (right panel).
+against 94% with the IJ total (right panel).
 
 ![The IJ total MCSE matches the realized SD; the RSS total is too small.
 IJ and RSS total MCSE against the realized SD (left) and coverage of the
@@ -1518,7 +1516,7 @@ than 90% of runs trusted; dashed lines: 1 (left) and 0.95 (right).
 The direction of the bias predictor is right: on every cell with a relevant
 bias, both the predicted and the realized bias are positive (middle panel of
 @fig-psis-calib).
-Its size, however, is far too small where $\hat{k}_{\mathrm{psis}} > 0.7$, by a
+Its magnitude, however, is far too small where $\hat{k}_{\mathrm{psis}} > 0.7$, by a
 factor of 10 to 100.
 On roaches, for example, it predicts about 15 nat against a realized 249 nat;
 such cells lie far above the diagonal.
@@ -1640,7 +1638,7 @@ cells, triangles: integrated cells; dashed line: identity.
 ](figs/nb13_mixis_calib.png){#fig-mixis-calib
 width=100%}
 
-##### Does the self-diagnostic give the right size and direction of the error?
+##### Does the self-diagnostic give the right sign and magnitude of the error?
 Where MixIS is accurate, its total MCSE is close to the realized SD; these
 green cells lie on the diagonal in the left panel.
 Counting the common term correctly is essential: estimated separately, it
@@ -1715,7 +1713,7 @@ all chains missed.
 The likely cause is the extreme influence of subject 20, but we have not
 verified the modes directly.
 
-*Does the self-diagnostic give the right size and direction of the error?*
+*Does the self-diagnostic give the right sign and magnitude of the error?*
 Its self-diagnostic is better calibrated than that of standard MixIS on
 25 cells; in @fig-bal-calib, most grey lines point toward the diagonal.
 @fig-bal-cover shows the coverage of the two intervals, with the same
@@ -1822,7 +1820,7 @@ compute the elpd of the misspecified model accurately.
 The same holds when two models differ in elpd by much more than the
 predicted RMSE of an inexpensive method.
 The self-diagnostic makes this decision possible, because it gives the
-size of the computational error that the user would accept.
+magnitude of the computational error that the user would accept.
 
 ## Discussion {#sec-discussion}
 TODO
