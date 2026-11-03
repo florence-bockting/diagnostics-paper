@@ -1159,7 +1159,7 @@ Gauss--Hermite quadrature, bridge sampling, and the *Laplace approximation*,
 which replaces the integrand by a normal approximation around its mode, each
 combined with PSIS.
 Every method that uses an approximate integral inherits the error of that
-approximation, a point we return to in @sec-integration-discussion.
+approximation, a point we return to in @sec-discussion.
 The other integrated methods (integrated brute force, integrated MixIS) are
 named in the same way as integrated PSIS.
 
@@ -1823,7 +1823,175 @@ The self-diagnostic makes this decision possible, because it gives the
 magnitude of the computational error that the user would accept.
 
 ## Discussion {#sec-discussion}
-TODO
+
+In this paper, we investigated the Monte Carlo error of CV methods.
+We checked how well current diagnostics flag the cases where a CV estimate
+is wrong, and where they fall short.
+We then gave every CV method a self-diagnostic: an estimate of the error of
+the total CV estimate, together with a trust rule that tells a user whether
+to trust the estimate.
+The trust rule combines the predicted RMSE, which joins the MCSE and the
+bias predictor, with the reliability checks of each method, such as
+Pareto-$\hat{k}$ for PSIS or the overlap check of the CV bridge, into one
+decision.
+
+Earlier evaluations of CV approximations used brute force as the reference
+and treated it as exact [@vehtari_bayesian_2016; @vehtari_practical_2017;
+@silva_robust_2023; @bindoff_partial_2026].
+Our results do not invalidate these evaluations, but they narrow the
+conditions under which they hold.
+When the data model fits the data and no fold has an extreme influence,
+brute force is accurate on 18 of the 19 base cells (@sec-bruteforce).
+It fails, however, in three scenarios, and its trust rule rejects every run
+in all three.
+*Too-narrow data model:* a few observations lie far in the tail of their
+predictive distribution, as on roaches_p ($-18$ nat) and phase2a
+($-77$ nat). Such a failure is then also a sign that the model does not fit,
+and the remedy may be a better model rather than a better CV method.
+*Many folds:* small fold biases add up, as on verbagg_group with 316 folds
+($-5$ nat).
+*Influential groups:* when a left-out group has many observations, few
+draws from its population distribution fall where its data are likely.
+This is the case for the two pupil cells, with about 111 observations per
+group and errors of about $-48$ nat.
+Integration removes the whole error on pupil_sigma_group, but on
+pupil_group it removes less than half ($-48$ to $-30$ nat).
+
+The self-diagnostic of brute force also explains why
+@paananen_implicitly_2021 found Pareto-$\hat{k}$ to flag biased runs, while
+@riha_approximating_2026 observed accurate estimates with $\hat{k}$ above
+0.7 (@sec-background-bf).
+Pareto-$\hat{k}$ sees that the values $p(y_i \mid \theta_s)$ have a heavy
+tail, but not where this tail ends; the truncGPD MCSE adds this bound,
+$y_{\max}$, and turns the shape of the tail into an error in nat
+(@sec-diag-bf).
+
+The CV bridge is a good general reference: it is accurate enough to serve
+as the reference on 22 of our 24 base cells (@tbl-cells).
+On roaches, it carries an offset of about $-0.15$ nat against integrated
+PSIS, which we therefore use as the reference.
+On pupil_group, its checks correctly reject the folds where it fails, in every
+run.
+The CV bridge is more accurate than brute force for two reasons.
+It uses the full-data draws, which brute force ignores, in addition to the
+leave-fold-out draws.
+And its terms are bounded, so a few extreme draws cannot dominate the
+estimate, as they do for brute force when $p(y_i \mid \theta_s)$ has a
+heavy tail.
+It is also more accurate than bridge sampling of the two marginal
+likelihoods [@riha_approximating_2026], because it estimates their ratio
+directly, so that much of the error cancels.
+
+We checked the CV bridge in two ways (@sec-reference-check).
+From $S = 4000$ to $S = 16000$, its mean changes by at most 0.11 nat on 23
+of the 24 references and by 0.31 nat on verbagg_group, so a bias that
+shrinks with $S$ is small.
+Integrated PSIS, which shares no computation with the CV bridge, agrees
+with the references to within 0.36 nat on every integrated cell except
+roaches, whose reference it is, and pupil_group, where it fails.
+A bias that does not shrink with $S$ is therefore unlikely on these cells.
+
+PSIS is accurate only when every $\hat{k}_{\mathrm{psis}}$ is below 0.7,
+which confirms the threshold of @vehtari_pareto_2024, and its trust rule
+rejects the runs where some fold exceeds it.
+Moment matching does not reliably improve the PSIS estimate, in agreement
+with @riha_approximating_2026 and @bindoff_partial_2026.
+It often brings $\hat{k}$ below 0.7 without improving the estimate,
+probably because the transform is fitted to the same draws that it then
+reweights [@riha_approximating_2026].
+Fitting the transform on one half of the draws and the estimate on the
+other half removes this bias, but the variance grows so much that the
+RMSE does not decrease (Code availability, section *PSIS + moment
+matching*).
+Moment matching is therefore useful as a check on PSIS rather than as an
+estimator, and as a check it adds correct trust on most cells, except on
+sleep and mcycle_gp.
+
+MixIS is more robust than PSIS [@silva_robust_2023], but
+@silva_robust_2023 gave no MCSE or diagnostic, so a user could not decide
+whether to trust an estimate.
+With the self-diagnostic, this decision becomes possible: MixIS is more
+accurate than PSIS on most cells, and its trust rule rejects every run
+where it fails, except on sleep.
+The false trust on sleep comes from the common term of the mixture: where
+a few components dominate, it is poorly estimated, and the predicted RMSE
+is too small.
+@silva_robust_2023 also noted that unequal weights of the mixture
+components might improve efficiency, but they gave no rule for choosing
+them.
+We set the weights proportional to
+$\exp(\widehat{\mathrm{elpd}}^{\mathrm{psis}}_i)$, which balances the
+mixture across the folds.
+Balancing reduces the error on 26 of the 36 cells and repairs the failure
+of MixIS on sleep, sleep_group and bangladesh_group, but it cannot repair a
+data model that is too narrow or a fold with an extreme influence.
+Its trust rule fails on one cell, pupil_group (int-an), where all chains
+probably missed the same mode.
+Where the folds are already similar, balancing adds Monte Carlo variance,
+but more draws remove it, and the self-diagnostic of a run with
+$S = 4000$ predicts this, as on Mh and lsat.
+
+Integration is not a CV method but a change to what is computed, so it
+can be combined with any of them (@sec-integration).
+It reduced the error of every method on most LOGO cells; for PSIS, it
+turned biases of $+7$ to $+340$ nat on the LOGO base cells into at most
+0.36 nat on their integrated cells, except on pupil_group
+(@sec-fast-psis).
+Its cost depends on the rule.
+Integrating within MCMC is faster for the analytic and mode-centered
+Gauss--Hermite marginals, and integrating after MCMC is faster for the
+Laplace and the other quadrature marginals (Code availability, appendix
+*Integration rules per cell and timing*).
+After MCMC, the integral can also be computed only when a self-diagnostic
+warns.
+Its accuracy also depends on the rule: of the rules we tried,
+moment-matched Gauss--Hermite nodes were the most robust, but no rule was
+accurate on every cell.
+
+The main risk of integration is that the self-diagnostic cannot see the
+error of the integral, because the integral is computed in the same way in
+every draw and every run.
+With the plain Laplace approximation, integrated PSIS on verbagg_group has
+a bias of $-22$ nat, almost the same in every fold, yet its largest
+$\hat{k}_{\mathrm{psis}}$ is at most 0.40, its MCSE is close to the
+realized SD, and every run is trusted.
+Integrated MixIS with the same approximation has the same bias, so the
+agreement between the two methods says nothing about the integral that
+they share.
+A quadrature rule can fail in the same way: with a 64-node Gauss--Hermite
+rule placed according to the population distribution, the kind used by
+@bindoff_partial_2026, integrated PSIS, MixIS and balanced MixIS are
+4.5--7 nat below the reference on pupil_sigma_group, again with normal
+diagnostics, whereas a mode-centered
+rule is within a few tenths of a nat (Code availability, appendix *An
+independent integration route is needed to check the marginal*).
+The importance sampling correction removes the error of the Laplace
+approximation, but we know of no general detector for this error.
+
+### Limitations {#sec-limitations}
+
+The thresholds of the trust rules are choices: 0.7 for Pareto-$\hat{k}$
+and 0.3 for the bridge MCSE follow earlier work [@vehtari_pareto_2024;
+@micaletto_bridge_2026], the 1-nat threshold and the others are ours, and
+none is derived from a bound.
+The 1-nat threshold already causes false alarms, as on gcse_n_group and
+sleep_group, where brute force is accurate but every run is rejected, and
+it does not depend on the difference between the models being compared:
+a user whose models differ by 20 nat can accept a larger error than one
+whose models differ by 2 nat.
+Folds with an extreme influence remain the hardest cases, as on
+pupil_group; @bindoff_partial_2026 predicts such failures of PSIS from the
+structure of the model, before any computation, but we know of no similar
+prediction for brute force and the mixture methods.
+We studied LOO and LOGO with folds that are conditionally independent
+given the parameters, and the Monte Carlo error of a single elpd, not the
+error of a difference between two models or the uncertainty from having
+finite data [@sivula_uncertainty_2022].
+All runs used the No-U-Turn sampler of Stan with Pathfinder
+initialization, so the mixture methods may behave differently with other
+samplers, and we did not compare the computing time of the CV methods.
+Finally, our cells were chosen to make the methods fail, so the shares in
+this paper are not estimates of how often each method fails in practice.
 
 ## Code availability {.unnumbered}
 
@@ -1873,7 +2041,7 @@ loobench.]
 | run; $r$, $R$ | one computation with one set of draws; run index; 100 runs | @sec-background-bf, @sec-testbed-cells |
 | $m$; $\widehat{\mathrm{elpd}}_m$, $\widehat{\mathrm{elpd}}_{m,i}$ | method; its estimate of the elpd and of fold term $i$ in one run | @sec-framework-diag |
 | superscript bf, psis, mixis, bridge | quantity of that method, e.g. $\widehat{\mathrm{elpd}}_i^{\mathrm{bf}}$, $\mathrm{mcse}_i^{\mathrm{psis}}$ | @sec-framework-diag |
-| self-diagnostic; reliability checks; trust rule | error estimate with its checks; tests of whether the error estimate can be believed; decision trusted or not trusted | @sec-problem, @sec-framework-diag |
+| self-diagnostic; reliability checks; trust rule | error estimate with its checks; tests of whether the error estimate can be believed; decision trusted or not trusted | @sec-intro, @sec-framework-diag |
 | $\mathrm{mcse}_{\mathrm{total}}$ | MCSE of the elpd estimate | @sec-framework-diag |
 | $\mathrm{bias}_{\mathrm{pred}}$; $\mathrm{rmse}_{\mathrm{pred}}$ | bias predictor; predicted RMSE | @sec-framework-diag |
 | asymmetric interval | 95% interval for the error, wider on the side of $\mathrm{bias}_{\mathrm{pred}}$ | @sec-framework-diag |
@@ -1988,7 +2156,8 @@ each part of its self-diagnostic (@sec-framework).
 | Balanced MixIS | as MixIS | as MixIS | as MixIS | as MixIS | as MixIS |
 | Integrated methods | none (integral after MCMC) | as the method | as the method | as the method; the integral itself is not checked | as the method |
 
-: The self-diagnostic of every method. All thresholds are our choices.
+: The self-diagnostic of every method. The thresholds 0.7 for Pareto-$\hat{k}$
+and 0.3 for the bridge MCSE follow earlier work; the others are our choices.
 {#tbl-methods}
 
 ## Choice of the upper bound $y_{\max}$ {#sec-ymax}
