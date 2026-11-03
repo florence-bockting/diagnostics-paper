@@ -1440,7 +1440,7 @@ warns, reduces the error from $-17.9$ to $-0.44$ nat on roaches_p and from
 $-77$ to $-0.9$ nat on phase2a (Appendix [-@sec-bf-mm]).
 A user who has run brute force, however, does not need it.
 The CV bridge is computed from the same draws, without new MCMC runs, and it
-is accurate on these cells as well (@sec-reference-check).
+is more accurate on these cells (@sec-reference-check).
 We therefore recommend the CV bridge instead of moment matching.
 
 ```{=latex}
@@ -1476,7 +1476,9 @@ in almost every run.
 On the other base cells, many folds have $\hat{k}_{\mathrm{psis}} > 0.7$: the
 full-data posterior is a poor proposal for their leave-fold-out posterior, and
 the weights have a heavy tail (@sec-background-psis).
-PSIS is then strongly biased upward.
+PSIS is then strongly biased upward. Based on these resultsm, it may look like
+PSIS is rarely accurate, but we had intentionally selected many hard cells and
+in practice PSIS is more often sufficiently accurate.
 
 ##### Does its self-diagnostic flag when PSIS is wrong?
 Yes. In @fig-psis-calib, every cell with a large error is red, and the trust
