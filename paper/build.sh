@@ -20,6 +20,7 @@ def words(path):
     t = re.sub(r"^\$\$.*?^\$\$", " ", t, flags=re.S | re.M)  # display math
     t = re.sub(r"\$[^$]*\$", " x ", t)                   # inline math = 1
     t = re.sub(r"!\[.*?\]\(.*?\)\{.*?\}", " ", t, flags=re.S)  # figures
+    t = re.sub(r"^```\{r\}.*?^```", " ", t, flags=re.S | re.M)  # R chunks
     t = re.sub(r"\{#[^}]*\}", " ", t)                    # labels
     return len(re.findall(r"[A-Za-z0-9][\w'-]*", t))
 
@@ -42,12 +43,12 @@ for f in included:
     todo = len(re.findall(r"TODO", open(f, encoding="utf-8").read()))
     rows.append((f, w, todo))
 
-figs = len(re.findall(r"#fig-", "".join(open(f).read() for f, *_ in rows)))
+figs = len(re.findall(r"#fig-|label: fig-", "".join(open(f).read() for f, *_ in rows)))
 pages = pdf_pages("main.pdf")
 lines = [f"# Length report ({datetime.date.today()})", "",
          f"- PDF pages (A4, 11pt, 2.5 cm margins): {pages}",
          f"- Words in main text (comments, math, figures excluded): {total}",
-         f"- Figures (all placeholders so far): {figs}", "",
+         f"- Figures: {figs}", "",
          "| Section file | Words | TODOs |", "|:--|--:|--:|"]
 lines += [f"| {f} | {w} | {t} |" for f, w, t in rows]
 open("length_report.md", "w").write("\n".join(lines) + "\n")
