@@ -1,6 +1,6 @@
 ---
-title: "Cross-validation diagnostics"
-subtitle: "Who checks the reference?"
+title: "When can we trust Bayesian cross-validation computation?"
+subtitle: "Diagnostics and new methods"
 author:
   - name: Aki Vehtari
   - name: Florence Bockting
