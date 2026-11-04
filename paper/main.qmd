@@ -1118,17 +1118,19 @@ $m_\alpha$ warns when the prediction is unreliable.
 
 Integration is not a way to compute CV but a change to what is computed,
 and it can be combined with any of the methods of @sec-background.
-Both brute force and importance sampling handle the parameters $b_g$ of the
-left-out group by sampling them, together with $\phi$, and in the rest of
-the paper such a computation is *conditional*.
-An *integrated* computation instead evaluates the integral
-$p(y_g \mid \phi)$ over $b_g$ for each draw of $\phi$, and uses sampling
-only for $\phi$.
+Both brute force and importance sampling handle the group specific parameters $b_g$
+by sampling them, together with $\phi$, and the CV computation uses
+*conditional* terms $p(y_g \mid b_g, \phi)$.
+An *integrated* computation uses terms 
+$$
+  p(y_g \mid \phi) = \int p(y_g \mid b_g, \phi)\, p(b_g \mid \phi)\, db_g,
+$$
+where the group specific parameters $b_g$ have been integrated out.
 
 In LOGO the parameters $b_g$ of the left-out group are informed only by
 the population distribution, so their leave-fold-out posterior is far
 from their full-data posterior, and importance weights that depend on
-$b_g$ have heavy tails.
+$b_g$ tend to have heavy tails.
 Brute force has a difficulty of its own.
 The refit without group $g$ contains no data from the group, so it gives
 draws of $\phi$ but no information about $b_g$.
@@ -1139,51 +1141,56 @@ When the group has many observations, $p(y_g \mid b_g, \phi)$ is large only
 in a small region of $b_g$, few draws from $p(b_g \mid \phi)$ fall into this
 region, and the average is dominated by these few draws
 [@gronau_tutorial_2017].
+LOO with with singleton and small groups suffer from the same computational
+problem.
+For LOO with several observations per group, the integrated
+per-observation predictive density is a marginal-likelihood ratio.
+For observation $i$ in group $g$, per global draw $\phi_s$,
+$$
+  p(y_i \mid y_{g \setminus i}, \phi_s) =
+\frac{\int p(y_g \mid \phi_s, b_g)\, p(b_g \mid \phi_s)\, db_g}{\int p(y_{g \setminus i} \mid \phi_s, b_g)\, p(b_g \mid \phi_s)\, db_g}.
+$$
+In most cases we compute these integrals after MCMC, from the saved draws, so that it can
+be added only when a self-diagnostic warns.
 
-For normal data models this integral has a closed form;
-the resulting method is the *integrated importance sampling* of
-@vehtari_bayesian_2016.
-For other data models the integral must be approximated numerically.
+For normal data models this integral has a closed form; @vehtari_bayesian_2016
+call this *integrated importance sampling*. 
+For other data models the integral must be approximated.
+@Held-Schrodle-Rue:2010 use *Laplace approximation*,
+which replaces the integrand by a normal approximation around its mode.
+@Li-Qiu-Zhang-etal:2016 use simple Monte Carlo by sampling
+independently from $p(b_g \mid \phi)$.
 @merkle_bayesian_2019 use *adaptive Gauss--Hermite quadrature*, a rule that
 evaluates the integrand at a few fixed points, placed according to the
-posterior mean and standard deviation of the group's parameters, and apply
-PSIS to the integrated term, which gives *integrated PSIS*, in their words
-*leave-one-cluster-out* CV; they found
-that this also reduces the Monte Carlo error.
+posterior mean and standard deviation of the group's parameters.
 @bindoff_partial_2026 integrates a scalar group effect in closed form for
 normal data models and otherwise by quadrature over the population
 distribution of the effect, with 64 points scaled by its standard deviation.
 
 @riha_approximating_2026 compare simple Monte Carlo, adaptive
-Gauss--Hermite quadrature, bridge sampling, and the *Laplace approximation*,
-which replaces the integrand by a normal approximation around its mode, each
-combined with PSIS.
+Gauss--Hermite quadrature, bridge sampling, and the Laplace approximation,
+each combined with PSIS.
 Every method that uses an approximate integral inherits the error of that
 approximation, a point we return to in @sec-integration-discussion.
 The other integrated methods (integrated brute force, integrated MixIS) are
 named in the same way as integrated PSIS.
 
-We compute the integral after MCMC, from the saved draws, so that it can
-be added only when a self-diagnostic warns.
-The same idea extends to LOO with several observations per group, where
-the integrated predictive density is a ratio of two integrals; this
-generalizes the integrated PSIS-LOO of @bindoff_partial_2026 from one
-random intercept to several group-specific parameters.
-
 The integration rule depends on the data model and the dimension of $b_g$. For
 normal data models with $b_g$ in the mean, the integral is analytic. Where the
-integrand is not log-concave, as can happen for Student-$t$ and beta-binomial
+integrand is not log-concave, as can happen with Student-$t$ and beta-binomial
 data models, the Laplace approximation can fail, and quadrature is feasible for
 one or two parameters. Where the integrand is (nearly) log-concave, the Laplace
 approximation can be corrected by importance sampling, also in more dimensions.
-We propose such a correction. The Laplace approximation serves as the proposal,
-the proposal is widened separately on each side of the mode, and the proposal
-points form a randomized quasi-Monte Carlo point set [@geweke_bayesian_1989;
-@lecuyer_randomized_2018; @owen_randomized_2026]. Independent randomizations of
-the point set estimate the Jensen bias of the logarithm of the inner estimate.
+We propose an efficient approach for that correction. The proposal distribution
+is a split-normal widened separately on each side of the mode [@geweke_bayesian_1989]
+with widening rule modified to exploit the fact that the prior is normal. Instead
+of independent draws we use randomized quasi-Monte Carlo [@lecuyer_randomized_2018;
+@owen_randomized_2026]. Independent randomizations of
+the point set is used to estimate the Jensen bias of the logarithm of the inner estimate.
 Unlike the bias of the fold estimate (@sec-framework-diag), we remove this bias,
-because the inner integrand is light-tailed and the second-order term is
-therefore accurate.
+because the inner integrand is light-tailed, the second-order term is
+therefore accurate, and even small bias would accumalate when averaging
+over many posterior draws.
 The notebook (Code availability, appendices *Integration rules for the
 group-specific parameters* and *Split-RQMC IS*) describes the correction and
 its remaining bias.
@@ -1433,7 +1440,7 @@ warns, reduces the error from $-17.9$ to $-0.44$ nat on roaches_p and from
 $-77$ to $-0.9$ nat on phase2a (Appendix [-@sec-bf-mm]).
 A user who has run brute force, however, does not need it.
 The CV bridge is computed from the same draws, without new MCMC runs, and it
-is accurate on these cells as well (@sec-reference-check).
+is more accurate on these cells (@sec-reference-check).
 We therefore recommend the CV bridge instead of moment matching.
 
 ```{=latex}
@@ -1469,7 +1476,9 @@ in almost every run.
 On the other base cells, many folds have $\hat{k}_{\mathrm{psis}} > 0.7$: the
 full-data posterior is a poor proposal for their leave-fold-out posterior, and
 the weights have a heavy tail (@sec-background-psis).
-PSIS is then strongly biased upward.
+PSIS is then strongly biased upward. Based on these resultsm, it may look like
+PSIS is rarely accurate, but we had intentionally selected many hard cells and
+in practice PSIS is more often sufficiently accurate.
 
 ##### Does its self-diagnostic flag when PSIS is wrong?
 Yes. In @fig-psis-calib, every cell with a large error is red, and the trust
