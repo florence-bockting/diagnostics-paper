@@ -1897,7 +1897,7 @@ magnitude of the computational error that the user would accept.
 
 ## Discussion {#sec-discussion}
 
-In this paper, we investigated the Monte Carlo error of CV methods.
+In this paper, we investigated the Monte Carlo error of Bayesian CV methods.
 We checked how well current diagnostics flag the cases where a CV estimate
 is wrong, and where they fall short.
 We then gave every CV method a self-diagnostic: an estimate of the error of
