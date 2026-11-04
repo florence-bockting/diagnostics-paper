@@ -119,7 +119,7 @@ more accurate reference than brute force, and we show that brute force can be
 wrong but that its self-diagnostic flags these cases. 
 Of the fast methods, PSIS is accurate only when every Pareto-$\hat{k}$ is below
 0.7, moment matching is useful as a check rather than as an estimator, and
-MixIS is more accurate than PSIS in most cases; their self-diagnostics flag
+MixIS is accurate in more of our experiments than PSIS; their self-diagnostics flag
 most of their failures. We also introduce
 a balanced variant of MixIS, which is more accurate than the original MixIS in
 most of our cases. Finally, we combine the results into a workflow that starts
@@ -652,10 +652,13 @@ We combine them with the empirical mean and variance of the other $S - M$
 values by the law of total variance, which also accounts for the
 difference between the two means, and use the resulting variance
 $\mathrm{Var}_{\mathrm{trunc}}(p(y_i \mid \theta_s))$ in place of the
-sample variance,
+sample variance and the mean of the combined model,
+$\hat{\mu}_i = (1 - M/S)\,\mu_{\mathrm{bulk}} + (M/S)\,\mu_{\mathrm{tail}}$,
+in place of $\hat{p}_i$, where $\mu_{\mathrm{bulk}}$ is the mean of the other
+$S - M$ values and $\mu_{\mathrm{tail}}$ the mean of the truncated tail,
 $$
 \mathrm{mcse}_{\mathrm{truncGPD},i}
-  = \frac{\sqrt{\mathrm{Var}_{\mathrm{trunc}}\big(p(y_i \mid \theta_s)\big)}}{\sqrt{S}\;\hat{p}_i}.
+  = \frac{\sqrt{\mathrm{Var}_{\mathrm{trunc}}\big(p(y_i \mid \theta_s)\big)}}{\sqrt{S}\;\hat{\mu}_i}.
 $$
 We call this *truncated generalized Pareto MCSE* (truncGPD MCSE).
 The notebook (Code availability, section *Brute-force*) gives the truncated
@@ -817,7 +820,7 @@ $\hat{k}_w < 0.7$ loses the warning of plain PSIS.
 We report the plain PSIS estimate, for which the self-diagnostic above is
 defined.
 When many folds have $\hat{k}_{\mathrm{psis}} > 0.7$, moment matching
-cannot help, so we attempt it only when fewer than 8% of the folds do.
+cannot help, so we use it as a check only when fewer than 8% of the folds do.
 
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
@@ -826,8 +829,8 @@ cannot help, so we attempt it only when fewer than 8% of the folds do.
 *Brute force + MM:* as brute force, with the truncGPD MCSE of the matched
 terms on matched folds; a matched fold is kept only if
 $\hat{k}_{\mathrm{mm}} \leq 0.7$.\
-*PSIS + MM:* estimate, MCSE and bias predictor of plain PSIS; attempted only
-when fewer than 8% of the folds have $\hat{k}_{\mathrm{psis}} > 0.7$.\
+*PSIS + MM:* estimate, MCSE and bias predictor of plain PSIS; used as a check
+only when fewer than 8% of the folds have $\hat{k}_{\mathrm{psis}} > 0.7$.\
 *Trust rule of PSIS + MM:* $\mathrm{rmse}_{\mathrm{pred}} < 1\,\mathrm{nat}$,
 and every fold has $\hat{k}_{\mathrm{psis}} < 0.7$ or, after matching,
 $\hat{k}_w < 0.7$.
@@ -962,9 +965,9 @@ $a_{i,s} = D_{i,s}$.
 CV bridge needs both densities on the same parameter space. We therefore
 sample each leave-fold-out posterior with the likelihood weight of the fold set
 to zero, which keeps the parameters $b_g$ of a left-out group in the model.
-We evaluate both densities on an unconstrained parameterization, including the
-Jacobian of the transformation, so that the shift of the MM-mean below cannot
-move a draw outside the support.
+We evaluate both densities on the unconstrained parameter space, so that the
+shift of the MM-mean below cannot move a draw outside the support.
+A shift has a unit Jacobian and needs no correction.
 The CV bridge then needs only the log densities at both draw sets and a
 few iterations, which costs little compared with the MCMC runs of brute
 force.
@@ -988,8 +991,9 @@ The notebook (Code availability, appendix *Reference MCSE: IJ derivation*)
 gives the influences, which follow from the fixed point of @eq-bridge.
 
 By @eq-biaspred, each of the two logarithms would contribute a Jensen
-term, as in MixIS, but because $N_{i,s}$ and $D_{i,s}$ are bounded, these
-terms are negligible, and the CV bridge has no bias predictor.
+term, as in MixIS, with opposite signs. In our experiments, the CV bridge
+showed no detectable finite-$S$ bias (@sec-reference-check), so it has no
+bias predictor.
 
 Bridge sampling requires that the two posteriors overlap
 [@meng_simulating_1996; @gronau_tutorial_2017], and on folds with a large
@@ -1297,9 +1301,9 @@ Monte Carlo mean is proportional to $1/S$ when the values have finite variance,
 as the bounded terms of the CV bridge do. A relevant bias would therefore
 change the mean between $S = 4000$ and the $S = 16000$ of the references.
 On all 24 references (one per base cell, as an integrated cell shares the
-reference of its base cell), the change in the mean is 0.11 nat
+reference of its base cell), the change in the mean is at most 0.13 nat
 (0.31 nat on verbagg_group). The bias at $S = 16000$ is then one third of this
-change, that is, below 0.04 nat (about 0.1 nat). Both values are
+change, that is, below 0.05 nat (about 0.1 nat on verbagg_group). Both values are
 small compared with the 1-nat threshold of the trust rule.
 As this check cannot see a bias that does not shrink with $S$, we also compare
 CV bridge with integrated PSIS. Both methods share no computation, so they are
@@ -1353,8 +1357,8 @@ error of the shift (@sec-reference-bridge), so the MCSE of the MM-mean is not
 reliable. The reference itself, which averages 100 runs, is not affected.
 On roaches (int), the point also lies above the diagonal, but only because of
 a single outlier run; its interval still contains the error in about 95% of
-the runs. Only on roaches_p is no run trusted: in every run, at least one fold
-fails the reliability checks.
+the runs. On roaches_p, two or three folds fail the checks of the plain estimate
+in every run, but the MM-mean passes on these folds, so every run is trusted.
 The MCSE of the CV bridge is therefore calibrated on every cell except phase2a.
 On phase2a, the MCSE is too small, but the reference is not affected.
 
@@ -1362,14 +1366,12 @@ On phase2a, the MCSE is too small, but the reference is not affected.
 As discussed above, CV bridge fails on two cells: pupil_group and roaches_p.
 On pupil_group, the two posteriors of the conditional model overlap on only 1
 or 2 of the 20 folds. The checks reject the other folds, so we compute the
-CV bridge on the integrated model. There, leaving out subject
+CV bridge on the integrated model. On pupil_group, leaving out subject
 20, with about 111 observations, moves the posterior so far that the gap on its
 fold is about 120 nat, against about 1.7 on the other folds. The gap check
 ($g_i \leq 50$ nat) rejects exactly this fold, in every run.
 The reference of this cell therefore comes from bridge sampling of the two
 marginal likelihoods, which does not need the posteriors to overlap.
-On roaches_p, at least one fold fails the reliability checks in every run, so
-no run is trusted (@fig-ref-calib).
 
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
@@ -1439,7 +1441,8 @@ because of the large random error.
 
 #### Does the self-diagnostic give the right sign and magnitude of the error?
 Where brute force is accurate, its truncGPD MCSE is close to the realized SD
-(top left panel of @fig-bf-calib).
+on most cells (top left panel of @fig-bf-calib); on five cells it is 1.6 to 2.6
+times larger, which is the safe direction.
 The sign of the bias predictor is right: wherever brute force has a
 relevant bias, it is downward, as predicted.
 @fig-bf-cover shows the share of runs in which the symmetric interval
@@ -1490,7 +1493,7 @@ warns, reduces the error from $-17.9$ to $-0.44$ nat on roaches_p and from
 $-77$ to $-0.9$ nat on phase2a (Appendix [-@sec-bf-mm]).
 A user who has run brute force, however, does not need it.
 The CV bridge is computed from the same draws, without new MCMC runs, and it
-is more accurate on these cells (@sec-reference-check).
+is more accurate or as accurate on these cells (@sec-reference-check).
 We therefore recommend the CV bridge instead of moment matching.
 
 ```{=latex}
@@ -1530,8 +1533,8 @@ in practice PSIS is more often accurate enough.
 ```{r}
 #| label: fig-psis-calib
 #| fig-cap: |
-#|   Above $\hat{k}_{\mathrm{psis}} = 0.7$ the PSIS bias predictor is 10 to 100 times
-#|   too small. PSIS at $S = 4000$, colored by trusted %. Top: predicted
+#|   Above $\hat{k}_{\mathrm{psis}} = 0.7$ the PSIS bias predictor is mostly 5 to 15
+#|   times too small. PSIS at $S = 4000$, colored by trusted %. Top: predicted
 #|   against realized SD, absolute bias and RMSE, on one log scale, one point
 #|   per base cell; dashed line: identity. Bottom: realized SD, bias and RMSE
 #|   over the 100 runs for each base cell (circle) and its integrated cell
@@ -1547,8 +1550,8 @@ fig_psis_calib()
 Yes. In @fig-psis-calib, every cell with a large error is red, and the trust
 rule rejects its runs.
 On most of them, the predicted RMSE alone is already above 1 nat.
-On five cells (Mth, phase3, sleep, voice and lsat), however, the predicted RMSE
-is below 1 nat, although the realized RMSE is 1.4 to 3.5 nat.
+On six cells (Mth, phase3, sleep, voice, lsat and mcycle_gp), however, the predicted RMSE
+is below 1 nat, although the realized RMSE is 1.0 to 3.5 nat.
 These red cells lie left of 1 nat in the top right panel, and only the
 reliability check $\hat{k}_{\mathrm{psis}} < 0.7$ rejects their runs.
 The same check also rejects some accurate runs: on Mtbh and roaches_nb
@@ -1567,8 +1570,9 @@ draws. Without it, the total MCSE is 0.55--0.82 times the realized SD, and the
 
 The direction of the bias predictor is right: on every cell with a relevant
 bias, both the predicted and the realized bias are positive.
-Its magnitude, however, is far too small where $\hat{k}_{\mathrm{psis}} > 0.7$,
-by a factor of 10 to 100.
+Its magnitude, however, is usually far too small where $\hat{k}_{\mathrm{psis}} > 0.7$,
+mostly by a factor of 5 to 15 and by up to about 60 on phase2a; only on
+roaches_p is it about right (20 against 21 nat).
 On roaches, for example, it predicts about 15 nat against a realized 249 nat;
 such cells lie far above the diagonal in the middle panel of @fig-psis-calib.
 This agrees with @vehtari_pareto_2024: above 0.7, the bias of PSIS dominates
@@ -1590,8 +1594,10 @@ of the left-out group, and its bias of $+27$ nat is rejected in every run.
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
 **Answer for PSIS.**
-PSIS is accurate only when every $\hat{k}_{\mathrm{psis}}$ is below 0.7.
-Above 0.7, its bias predictor is far too small, but the reliability check
+PSIS is accurate when every $\hat{k}_{\mathrm{psis}}$ is below 0.7.
+It can be accurate with a few higher $\hat{k}_{\mathrm{psis}}$, but the trust
+rule then rejects the run.
+Above 0.7, its bias predictor is usually far too small, but the reliability check
 flags these cases.
 Its IJ total MCSE is calibrated where PSIS is accurate.
 Integration makes most LOGO cells accurate.
@@ -1609,11 +1615,11 @@ The label of each cell gives the trusted % before and after matching.
 Moment matching does not reliably improve the estimate.
 It moves the estimate by tens of nats on phase2a ($+61$ to $+1.3$ nat) and
 roaches_p ($+21$ to $+1.0$ nat), but both cells stay untrusted.
-It makes the estimate worse on lsat ($+3.3$ to $+3.9$ nat) and Mth ($+2.0$
+It makes the estimate worse on lsat ($+3.3$ to $+3.9$ nat) and Mth ($+2.2$
 to $+3.9$ nat), which agrees with @riha_approximating_2026 and
 @bindoff_partial_2026.
 The bias predictor after matching is not usable: on seven cells it is
-hundreds or thousands of nats, because the terms after matching have no
+hundreds to tens of thousands of nats, because the terms after matching have no
 finite variance.
 
 ```{r}
@@ -1622,7 +1628,7 @@ finite variance.
 #|   Moment matching changes the PSIS estimate little on most cells and makes
 #|   it worse on some. PSIS and PSIS + MM per cell: realized SD, absolute bias
 #|   and RMSE, log axes; open points: plain PSIS, filled points: PSIS + MM,
-#|   colored by the trusted % after matching; trusted % before and after in
+#|   each colored by the trusted % of its method; trusted % before and after in
 #|   parentheses.
 #| fig-width: 11
 #| fig-height: 5.2
@@ -1632,9 +1638,9 @@ fig_psismm_pairs()
 
 ##### Is moment matching useful as a check?
 Mostly yes.
-Moment matching is not attempted on roaches, voice, phase3, nabiximols and Mh,
-because 8% or more of their folds have $\hat{k}_{\mathrm{psis}} > 0.7$;
-their runs stay untrusted.
+On roaches, voice, phase3, nabiximols, Mh and pupil_group (int-an), 8% or more
+of the folds have $\hat{k}_{\mathrm{psis}} > 0.7$ in almost every run, so the
+check is not used there, and their runs stay untrusted.
 On roaches_nb, Mtbh and 6 of the 9 integrated cells, matching raises the
 trusted %.
 The plain PSIS estimate there has a bias of at most 0.5 nat, so these runs are
@@ -1650,8 +1656,8 @@ have an error above 1 nat, and on mcycle_gp 8 of 9.
 **Answer for PSIS + MM.**
 Moment matching is not a reliable estimator: it does not reliably reduce the
 error, and its bias cannot be predicted.
-As a check, it adds correct trust on most cells, with sleep and mcycle_gp as
-exceptions.
+As a check, it adds correct trust on 8 of 24 cells, but it also trusts biased
+runs on sleep and mcycle_gp.
 It is cheap and implemented in the loo package [@vehtari_loo_2022], so it
 stays in the workflow of @sec-workflow; where it is not available, it can be
 skipped.
@@ -1691,8 +1697,8 @@ rule trusts 4 runs, each with an error between 1.3 and 4.6 nat.
 ```{r}
 #| label: fig-mixis-calib
 #| fig-cap: |
-#|   MixIS is calibrated on the cells where it is accurate and rejects every cell
-#|   where it fails, except sleep. MixIS at $S = 4000$, colored by trusted %.
+#|   MixIS is calibrated on the base cells where it is accurate and rejects almost
+#|   every run where it fails, except on sleep. MixIS at $S = 4000$, colored by trusted %.
 #|   Top: predicted against realized SD, absolute
 #|   bias and RMSE, on one log scale, one point per base cell; hollow: the bias
 #|   predictor has the wrong sign; dashed line: identity. Bottom: realized SD,
@@ -1706,8 +1712,9 @@ fig_mixis_calib()
 ```
 
 ##### Does the self-diagnostic give the right sign and magnitude of the error?
-Where MixIS is accurate, its total MCSE is close to the realized SD; these
-green cells lie on the diagonal in the top left panel.
+Where MixIS is accurate, its total MCSE is close to the realized SD on the base
+cells; these green cells lie on the diagonal in the top left panel.
+On the accurate integrated cells, it is 1.8 to 2.4 times too small.
 Counting the common term correctly is essential: estimated separately, it
 would overstate the total MCSE 15 to 20 times, and treating the folds as
 independent would understate it up to three times.
@@ -1723,10 +1730,10 @@ $+82$ and $+120$ nat.
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
 **Answer for MixIS.**
-MixIS is more accurate than PSIS on most cells, at the cost of one additional
-MCMC run.
-Its self-diagnostic is calibrated where MixIS works and rejects almost every
-run where it fails; it misses only sleep.
+MixIS is accurate on more cells than PSIS (RMSE below 1 nat on 18 against 14
+of 35 cells), at the cost of one additional MCMC run.
+Its self-diagnostic is calibrated on the base cells where MixIS works and rejects
+almost every run where it fails; the main exception is sleep.
 Its failures on the LOGO cells come from a few dominant components of the
 mixture.
 ```{=latex}
@@ -1746,10 +1753,11 @@ cells computed with both.
 It also reduces the error on cells that stay untrusted, for example on
 verbagg_group from 341 to 66 nat and on roaches_p from 84 to 5.0 nat.
 Balancing repairs the common term, but not a data model that is too
-narrow or a fold with an extreme influence.
-The bias therefore stays large on the base cells of roaches ($+109$ nat),
-verbagg_group ($+65$ nat), the two pupil cells ($+85$ and $+91$ nat) and
-phase2a ($+106$ nat).
+narrow, a fold with an extreme influence, or many group-specific parameters.
+The bias therefore stays large on phase2a ($+106$ nat; too-narrow data model),
+on the two pupil cells ($+85$ and $+91$ nat; extreme influence), and on the base
+cells of roaches ($+109$ nat) and verbagg_group ($+65$ nat; many group-specific
+parameters).
 
 ```{r}
 #| label: fig-bal-calib
@@ -1784,8 +1792,9 @@ The likely cause is the extreme influence of subject 20, but we have not
 verified the modes directly.
 
 The self-diagnostic of balanced MixIS is better calibrated than that of
-standard MixIS on 25 cells; in the right panel of @fig-bal-calib, most filled
-points lie closer to 1 than the open ones.
+standard MixIS: its predicted RMSE is closer to the realized RMSE on 26 cells,
+and its MCSE is closer to the realized SD on 25 cells. In the right panel of
+@fig-bal-calib, most filled points lie closer to 1 than the open ones.
 @fig-bal-cover shows the coverage of the two intervals, with the same
 markers as @fig-bf-cover.
 The asymmetric interval contains the error in close to 95% of the runs on
@@ -1824,7 +1833,7 @@ So the cost of balancing can be predicted before more draws are spent.
 ```
 **Answer to Q4.**
 Balancing reduces the error of MixIS on 26 of 36 cells and improves the
-calibration of its self-diagnostic on 25, at the same cost as MixIS.
+calibration of its predicted RMSE on 26, at the same cost as MixIS.
 Where the folds are already similar, it adds Monte Carlo variance, which
 more draws remove.
 We therefore balance by default.
@@ -1859,7 +1868,7 @@ We recommend the following steps:
    RMSE is below 1 nat.
    On our cells this happened rarely, but they were chosen to be
    difficult; in practice it is common.
-3. If fewer than 8% of the folds have $\hat{k}_{\mathrm{psis}} > 0.7$
+3. If only a few folds have $\hat{k}_{\mathrm{psis}} > 0.7$
    (@sec-framework-mm), use moment matching as a check of the PSIS estimate (@sec-fast-mm), and stop
    if the check trusts the run.
    This check is cheap and keeps further computation simple, but it does
@@ -1959,7 +1968,7 @@ likelihoods [@riha_approximating_2026], because it estimates their ratio
 directly, so that much of the error cancels.
 
 We checked the CV bridge in two ways (@sec-reference-check).
-From $S = 4000$ to $S = 16000$, its mean changes by at most 0.11 nat on 23
+From $S = 4000$ to $S = 16000$, its mean changes by at most 0.13 nat on 23
 of the 24 references and by 0.31 nat on verbagg_group, so a bias that
 shrinks with $S$ is small.
 Integrated PSIS, which shares no computation with the CV bridge, agrees
@@ -1967,9 +1976,9 @@ with the references to within 0.36 nat on every integrated cell except
 roaches, whose reference it is, and pupil_group, where it fails.
 A bias that does not shrink with $S$ is therefore unlikely on these cells.
 
-PSIS is accurate only when every $\hat{k}_{\mathrm{psis}}$ is below 0.7,
-which confirms the threshold of @vehtari_pareto_2024, and its trust rule
-rejects the runs where some fold exceeds it.
+PSIS is accurate when every $\hat{k}_{\mathrm{psis}}$ is below 0.7, the
+threshold of @vehtari_pareto_2024. Above it, PSIS is usually biased, and its
+trust rule rejects the runs where some fold exceeds it, also the few accurate ones.
 Moment matching does not reliably improve the PSIS estimate, in agreement
 with @riha_approximating_2026 and @bindoff_partial_2026.
 It often brings $\hat{k}$ below 0.7 without improving the estimate,
@@ -1980,8 +1989,8 @@ other half removes this bias, but the variance grows so much that the
 RMSE does not decrease (Code availability, section *PSIS + moment
 matching*).
 Moment matching is therefore useful as a check on PSIS rather than as an
-estimator, and as a check it adds correct trust on most cells, except on
-sleep and mcycle_gp.
+estimator, and as a check it adds correct trust on 8 of 24 cells; on
+sleep and mcycle_gp, it also trusts biased runs.
 
 MixIS is more robust than PSIS [@silva_robust_2023], but
 @silva_robust_2023 gave no MCSE or diagnostic, so a user could not decide
@@ -2000,7 +2009,8 @@ $\exp(\widehat{\mathrm{elpd}}^{\mathrm{psis}}_i)$, which balances the
 mixture across the folds.
 Balancing reduces the error on 26 of the 36 cells and repairs the failure
 of MixIS on sleep, sleep_group and bangladesh_group, but it cannot repair a
-data model that is too narrow or a fold with an extreme influence.
+data model that is too narrow, a fold with an extreme influence, or the effect
+of many group-specific parameters.
 Its trust rule fails on one cell, pupil_group (int-an), where all chains
 probably missed the same mode.
 Where the folds are already similar, balancing adds Monte Carlo variance,
@@ -2183,7 +2193,8 @@ that the reference is computed on the integrated model. Deviations from the
 rule of @sec-testbed-cells: phase2a uses the MM-mean on every fold, because
 its plain estimate is about 50 nat off although every fold passes the
 reliability checks; roaches_p uses the plain estimate on every fold,
-because the MM-mean made the estimate worse; phase3 uses the plain estimate
+because at $S = 16000$ the MM-mean is used on only 0.09% of the folds and
+changes the reference by only 0.005 nat; phase3 uses the plain estimate
 on every fold, because it passes the first accuracy check of
 @sec-reference-check without the MM-mean; roaches uses integrated PSIS,
 because the CV bridge differs from it by about $-0.15$ nat even with the
@@ -2257,20 +2268,22 @@ below the full-data maximum.
 
 @fig-ymax compares the two choices on every cell with a brute force
 result.
-On the LOGO cells gcse_n_group, gcse_bb_group and
-sleep_group, the realized error is small.
-The physical or soft bound alone overpredicts the RMSE there several
-times, and the trust rule would reject accurate runs.
-With the full-data maximum, the prediction is close to the realized RMSE.
-On the well-behaved LOO cells, the two bounds coincide.
+On the LOGO cells gcse_n_group, gcse_bb_group, sleep_group and
+sleep_t_group, the realized error is small.
+The physical or soft bound alone overpredicts the RMSE there 3.4 to 7 times,
+and the trust rule would reject accurate runs.
+With the full-data maximum, the overprediction falls to 1.2 to 2.9 times, but
+gcse_n_group and sleep_group are still rejected (@sec-limitations).
+On the cells with a large error, both bounds reject.
+On verbagg_group and pupil_group, the final bound is closer to the realized
+RMSE: the overprediction falls from 11 to 1.9 times and from 5.8 to 2.0 times.
+On pupil_sigma_group, the physical or soft bound overpredicts 25 times, and
+the final bound underpredicts 2.4 times, but its prediction of 21 nat is still
+far above 1 nat.
+On most LOO cells, the two bounds give the same prediction.
 On phase2a, both bounds give too small a prediction, because the
 full-data posterior puts almost no mass where the left-out observation is
 likely.
-[TODO Aki: the notebook text says that both bounds underpredict on the
-pupil cells and that the physical/soft bound overpredicts up to about 8
-times. Figure 17 shows about 11 times on verbagg_group, both bounds
-overpredicting on pupil_group, and only the final bound underpredicting on
-pupil_sigma_group. Which is current?]
 
 ```{r}
 #| label: fig-ymax
@@ -2301,8 +2314,9 @@ On the other cells, moment matching changes the estimate by at most
 0.07 nat.
 On the pupil cells, $\hat{k}_{\mathrm{mm}}$ never falls below 0.7, so no
 matched estimate is kept and moment matching cannot help.
-On the 81 folds where a matched estimate was kept, the accepted transform
-was always the simplest one, a shift of the mean.
+A check refitted 81 folds where a matched estimate was kept (on roaches_p,
+phase2a, gcse_bb_group and sleep_t_group); on every one of them, the accepted
+transform was the simplest one, a shift of the mean.
 
 The two rules are essential.
 On a fold with an extreme tail, the shift can move the draws into a region
