@@ -239,10 +239,7 @@ fig_bf_calib <- function() {
                     levels = c("base", "integrated")),
       mcse = tot_mcse, sd = tot_sd, bias_pred = tot_bias_pred_hyb,
       bias = tot_bias, rmse_pred, rmse = tot_rmse) |>
-    calib_int_fig(label_cells = c("gcse_n_group", "sleep_group", "roaches",
-                                "phase2a", "pupil_sigma_group"),
-                  label_nudge = list(roaches = c(0.8, 0),
-                                     pupil_sigma_group = c(-1.2, 0)))
+    calib_int_fig()
 }
 
 ## notebook chunk: fig-bf-asym

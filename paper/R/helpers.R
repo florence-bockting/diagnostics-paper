@@ -135,7 +135,6 @@ WRONG_SIGN_MIN <- 0.1
 calib_theme <- function()
   theme_minimal(base_size = 11) +
   theme(legend.position = "bottom", panel.grid.minor = element_blank(),
-        panel.background = element_rect(fill = "grey96", colour = NA),
         plot.margin = margin(5, 12, 5, 12),
         plot.title = element_text(size = 11, face = "bold"))
 
@@ -178,10 +177,13 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
   sc  <- calib_scales(tcol, any(d$wrong, na.rm = TRUE), shapes)
   nudge <- function(i) vapply(d$label[d$label %in% label_cells], function(l)
     if (is.null(label_nudge[[l]])) 0 else label_nudge[[l]][i], numeric(1))
-  pan <- function(x, y, fill, xl, yl, title) {
+  pan <- function(x, y, fill, xl, yl, title, ref = NULL) {
     ggplot(d, aes(.data[[x]], .data[[y]], colour = trust,
                   fill = .data[[fill]], shape = kind)) +
       geom_abline(slope = 1, intercept = 0, linetype = 2, colour = "grey50") +
+      (if (!is.null(ref)) list(
+        geom_vline(xintercept = ref, linewidth = 0.25, colour = "grey50"),
+        geom_hline(yintercept = ref, linewidth = 0.25, colour = "grey50"))) +
       (if (!is.null(bg)) geom_point(data = bg, size = 2.4, stroke = 0.8,
                                     alpha = bg_alpha)) +
       geom_point(size = 2.4, stroke = 0.8) +
@@ -205,7 +207,7 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
         "|realized bias| (nat)", "|bias|"),
     pan("rmse_pred", "rmse", "fill_t",
         TeX("$\\textrm{rmse}_{\\textrm{pred}}$ (nat)"),
-        "realized RMSE (nat)", "RMSE"))
+        "realized RMSE (nat)", "RMSE", ref = 1))
 }
 
 # `arrow_panels()` shows a change per cell: one row per key, an arrow from
@@ -249,14 +251,14 @@ arrow_panels <- function(d, what, tcol = TRUST_COLS, bg = NULL,
                    position = position_nudge(y = dy)))
     }
     ggplot() +
-      geom_vline(xintercept = ref, linetype = 2, colour = "grey60") +
+      geom_vline(xintercept = ref, linewidth = 0.25, colour = "grey50") +
       (if (!is.null(bg)) layers(bg, nudge, bg_alpha)) +
       layers(d, -nudge, 1) +
       xs + scale_y_discrete(limits = ord) + sc +
       labs(x = xl, y = NULL, title = paste0(title, ", ", what)) +
       calib_theme() +
       theme(panel.grid.major.y = element_blank(),
-            axis.text.y = if (ylab) element_text() else element_blank())
+            axis.text.y = if (ylab) element_text(size = 10.5) else element_blank())
   }
   psl <- scales::pseudo_log_trans(sigma = 0.1, base = 10)
   lg  <- scales::log10_trans()

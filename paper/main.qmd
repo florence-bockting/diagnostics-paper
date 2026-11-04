@@ -1435,7 +1435,7 @@ downward bias, contains it in about 95% of the runs.
 #|   contains the error: asymmetric interval (triangle) and symmetric interval
 #|   (circle), with Wilson intervals; dashed line: 0.95; trusted % after each cell name.
 #| fig-width: 7.5
-#| fig-height: 3.6
+#| fig-height: 4.4
 #| out-width: 100%
 fig_bf_asym()
 ```
@@ -1812,7 +1812,7 @@ the bias predictor is close to the remaining bias.
 #|   which the 95% interval contains the error: asymmetric interval (triangle)
 #|   and symmetric interval (circle); dashed line: 0.95; trusted % after each cell name.
 #| fig-width: 7.5
-#| fig-height: 3.6
+#| fig-height: 4.4
 #| out-width: 100%
 fig_mixis_bal_asym()
 ```
