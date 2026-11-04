@@ -239,7 +239,14 @@ fig_bf_calib <- function() {
                     levels = c("base", "integrated")),
       mcse = tot_mcse, sd = tot_sd, bias_pred = tot_bias_pred_hyb,
       bias = tot_bias, rmse_pred, rmse = tot_rmse) |>
-    calib_int_fig()
+    calib_int_fig(label_cells = list(
+                    sd   = c("gcse_n_group", "sleep_group", "roaches"),
+                    bias = c("gcse_n_group", "sleep_group", "roaches",
+                             "phase2a", "pupil_sigma_group"),
+                    rmse = c("gcse_n_group", "sleep_group", "roaches")),
+                  label_nudge = list(roaches = c(0.5, -0.5)),
+                  bold_keys = c("gcse_n_group", "sleep_group",
+                                "pupil_sigma_group", "pupil_group"))
 }
 
 ## notebook chunk: fig-bf-asym
@@ -279,7 +286,8 @@ fig_bf_asym <- function() {
                   interval = factor(interval, levels = c("symmetric", "asymmetric")))
   coverage_plot_split(covl, dodge = 0,
                       align_int = TRUE, legend_bottom = TRUE,
-                      open_sym = TRUE)
+                      open_sym = TRUE,
+                      bold_cells = c("pupil_group", "roaches_p"))
 }
 
 ## notebook chunk: fig-psis-calib
@@ -289,7 +297,15 @@ fig_psis_calib <- function() {
                 kind = factor(ifelse(is_int, "integrated", "base"),
                               levels = c("base", "integrated"))) |>
     dplyr::mutate(label = cell) |>
-    calib_int_fig(tcol = .psis_tcol)
+    calib_int_fig(tcol = .psis_tcol,
+                  label_cells = list(
+                    sd   = "pupil_group",
+                    bias = "roaches",
+                    rmse = c("sleep_t", "student_r2d2", "roaches_nb", "Mtbh")),
+                  label_nudge = list(
+                    sd   = list(pupil_group = c(-1.2, 0.8)),
+                    bias = list(roaches     = c(-1.2, 0))),
+                  bold_keys = "pupil_group")
 }
 
 ## notebook chunk: fig-mcse-ij
@@ -365,6 +381,10 @@ fig_psismm_pairs <- function() {
       trust_p = trust_factor(tr_p))
   a <- a[order(-a$is_int, a$rmse_p), ]
   a$y <- seq_len(nrow(a))
+  ## y labels; these cells are set in bold with plotmath
+  bold_cells <- c("phase2a", "roaches_p", "Mth", "lsat")
+  ylabs <- as.expression(lapply(seq_len(nrow(a)), function(i)
+    if (a$label[i] %in% bold_cells) bquote(bold(.(a$lab[i]))) else a$lab[i]))
   n_int <- sum(a$is_int)
   panel <- function(xp, xm, xlab, floor = NULL) {
     d <- a
@@ -380,7 +400,7 @@ fig_psismm_pairs <- function() {
       geom_point(aes(x = xm, colour = trust), size = 2.4) +
       scale_x_log10() +
       scale_colour_manual(values = TRUST_COLS, drop = FALSE, name = NULL) +
-      scale_y_continuous(breaks = a$y, labels = a$lab,
+      scale_y_continuous(breaks = a$y, labels = ylabs,
                          expand = expansion(add = 0.6)) +
       labs(x = xlab, y = NULL) +
       theme_minimal(base_size = 10.5) +
@@ -412,7 +432,17 @@ fig_psismm_pairs <- function() {
       bias = tot_bias, rmse_pred, rmse = tot_rmse)
 }
 
-fig_mixis_calib <- function() calib_int_fig(.mixis_tab())
+fig_mixis_calib <- function()
+  calib_int_fig(.mixis_tab(),
+                label_cells = list(sd   = "sleep",
+                                   bias = "phase2a",
+                                   rmse = c("phase2a", "sleep")),
+                label_nudge = list(
+                  sd   = list(sleep   = c( 1.0, -0.8)),
+                  bias = list(phase2a = c(-0.8, -0.6)),
+                  rmse = list(sleep   = c( 1.0, -0.8),
+                              phase2a = c( 0.6, -0.9))),
+                bold_keys = "pupil_group")
 
 ## notebook chunk: fig-mixis-bal-calib
 ## Same layout as fig_mixis_calib(): balanced MixIS in front, standard MixIS
@@ -422,7 +452,88 @@ fig_mixis_bal_calib <- function() {
     dplyr::transmute(cell, label, is_int = kind == "integrated", trust, kind,
                      mcse = tot_mcse, sd = tot_sd, bias_pred = tot_bias_pred,
                      bias = tot_bias, rmse_pred, rmse = tot_rmse) |>
-    calib_int_fig(bg = .mixis_tab())
+    calib_int_fig(
+      bg = .mixis_tab(),
+      pair_cells = list(
+        sd   = c("sleep", "verbagg_group", "roaches_p"),
+        bias = c("sleep", "verbagg_group", "pupil_group",
+                 "pupil_sigma_group", "phase2a"),
+        rmse = "sleep"),
+      pair_nudge = list(
+        sd   = list(verbagg_group     = c( 0.51, -1.40),
+                    roaches_p         = c(-1.04,  0.81)),
+        bias = list(verbagg_group     = c( 0.30, -2.70),
+                    pupil_group       = c(-2.36, -1.00),
+                    pupil_sigma_group = c(-1.24,  0.42),
+                    phase2a           = c(-1.89, -0.57))))
+}
+
+## notebook chunk: fig-bal-calib
+## Standard against balanced MixIS, one row per cell: open circle = standard,
+## filled = balanced, each coloured by its own trusted %. Panels: |realized
+## bias| (floored at 0.01 nat), realized RMSE, predicted / realized RMSE
+## (1 = calibrated). Base cells on top,
+## integrated cells below; within a block, the largest RMSE gain on top.
+fig_mixis_bal_pairs <- function() {
+  tr_std <- readRDS(file.path(PRE, "per_rep_diagnostics.rds")) |>
+    dplyr::filter(method == "mixis", S == 4000) |>
+    dplyr::group_by(cell) |>
+    dplyr::summarise(tr_s = round(100 * mean(
+                       dplyr::coalesce(rmse_pred_r, mcse) < 1)),
+                     .groups = "drop")
+  a <- as.data.frame(.mb_cal) |>
+    dplyr::left_join(tr_std, by = "cell") |>
+    dplyr::mutate(
+      is_int = is_int %in% TRUE,
+      tr_b = round(100 * n_ok / n),
+      name = ifelse(is_int & !grepl("\\(int", label),
+                    paste0(label, " (int)"), label),
+      lab = sprintf("%s (%d\u2192%d%%)", name, tr_s, tr_b),
+      cal_s = rp_b / rmse_b, cal_m = rmse_pred / tot_rmse,
+      ab_s = pmax(abs(bias_b), 0.01), ab_m = pmax(abs(tot_bias), 0.01))
+  a <- a[order(a$is_int, -log(a$rmse_b / a$tot_rmse)), ]
+  a$y <- rev(seq_len(nrow(a)))
+  n_int <- sum(a$is_int)
+  ## y labels; the rows named in the text are set in bold (matched on the
+  ## full row name, so "pupil_group" is the base cell only)
+  bold_cells <- c("verbagg_group", "pupil_group", "pupil_sigma_group",
+                  "phase2a", "roaches_p", "sleep", "sleep_group",
+                  "bangladesh_group", "pupil_group (int-an)", "roaches")
+  ylabs <- as.expression(lapply(seq_len(nrow(a)), function(i)
+    if (a$name[i] %in% bold_cells) bquote(bold(.(a$lab[i]))) else a$lab[i]))
+  meth <- c("standard MixIS", "balanced MixIS")
+  panel <- function(xs, xm, xlab) {
+    d <- a; d$xs <- d[[xs]]; d$xm <- d[[xm]]
+    ggplot(d, aes(y = y)) +
+      geom_vline(xintercept = 1, colour = "grey50", linetype = 2,
+                 linewidth = 0.4) +
+      geom_hline(yintercept = n_int + 0.5, colour = "grey55", linetype = 3,
+                 linewidth = 0.5) +
+      geom_segment(aes(x = xs, xend = xm, yend = y), colour = "grey70",
+                   linewidth = 0.4) +
+      geom_point(aes(x = xs, colour = trust_std,
+                     shape = factor(meth[1], meth)), size = 2.2, stroke = 0.7) +
+      geom_point(aes(x = xm, colour = trust,
+                     shape = factor(meth[2], meth)), size = 2.4) +
+      scale_x_log10(labels = scales::label_number(drop0trailing = TRUE,
+                                                  big.mark = "")) +
+      scale_colour_manual(values = TRUST_COLS, drop = FALSE, name = NULL) +
+      scale_shape_manual(values = c(1, 16), drop = FALSE, name = NULL) +
+      guides(colour = guide_legend(order = 1),
+             shape = guide_legend(order = 2,
+                                  override.aes = list(colour = "grey30"))) +
+      scale_y_continuous(breaks = a$y, labels = ylabs,
+                         expand = expansion(add = 0.6)) +
+      labs(x = xlab, y = NULL) +
+      theme_minimal(base_size = 10.5) +
+      theme(panel.grid.minor = element_blank(),
+            panel.grid.major.y = element_line(colour = "grey93"))
+  }
+  strip_y <- theme(axis.text.y = element_blank())
+  (panel("ab_s", "ab_m", "|realized bias| (nat)") |
+   (panel("rmse_b", "tot_rmse", "realized RMSE (nat)") + strip_y) |
+   (panel("cal_s", "cal_m", "predicted / realized RMSE") + strip_y)) +
+    plot_layout(guides = "collect") & theme(legend.position = "bottom")
 }
 
 ## notebook chunk: fig-mixis-bal-asym

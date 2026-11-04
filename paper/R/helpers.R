@@ -157,7 +157,8 @@ calib_scales <- function(tcol = TRUST_COLS, wrong = TRUE, shapes = TRUE) {
 # comparison with a second method on the same cells.
 calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
                          label_cells = NULL, label_nudge = NULL,
-                         bg = NULL, bg_alpha = 0.2) {
+                         bg = NULL, bg_alpha = 0.2,
+                         pair_cells = NULL, pair_nudge = c(-1, 0.8)) {
   cols <- c("mcse", "sd", "abias", "abias_pred", "rmse_pred", "rmse")
   prep <- function(x) dplyr::mutate(x,
     abias = abs(bias), abias_pred = abs(bias_pred),
@@ -175,9 +176,52 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
   brk <- 10^(floor(log10(lim[1])):ceiling(log10(lim[2])))
   lab <- scales::label_number(drop0trailing = TRUE, big.mark = "")
   sc  <- calib_scales(tcol, any(d$wrong, na.rm = TRUE), shapes)
-  nudge <- function(i) vapply(d$label[d$label %in% label_cells], function(l)
-    if (is.null(label_nudge[[l]])) 0 else label_nudge[[l]][i], numeric(1))
-  pan <- function(x, y, fill, xl, yl, title, ref = NULL) {
+  # `label_cells`: a vector (labels in every panel) or a list with the
+  # elements sd, bias and rmse (labels per panel)
+  cells_of <- function(p) if (is.list(label_cells)) label_cells[[p]] else label_cells
+  # `label_nudge`: a list by label (every panel) or a list with the elements
+  # sd, bias and rmse, each a list by label (per panel)
+  per_pan <- length(label_nudge) &&
+    all(names(label_nudge) %in% c("sd", "bias", "rmse"))
+  nudge <- function(cells, i, p) {
+    ln <- if (per_pan) label_nudge[[p]] else label_nudge
+    vapply(d$label[d$label %in% cells], function(l)
+      if (is.null(ln[[l]])) 0 else ln[[l]][i], numeric(1))
+  }
+  # `pair_cells`: cells in both `d` and `bg` that get one label with a line
+  # to each of the two points; a vector (every panel) or a list with the
+  # elements sd, bias and rmse. The label sits at the log-scale midpoint of
+  # the two points, shifted by `pair_nudge` (log10 units): one c(x, y) for
+  # every label, or a list by panel of lists by label (default c(-1, 0.8))
+  pair <- function(x, y, p) {
+    pc <- if (is.list(pair_cells)) pair_cells[[p]] else pair_cells
+    if (is.null(bg) || !length(pc)) return(NULL)
+    m <- merge(d[d$label %in% pc, c("label", x, y)],
+               bg[bg$label %in% pc, c("label", x, y)],
+               by = "label", suffixes = c("_f", "_b"))
+    if (!nrow(m)) return(NULL)
+    mid <- function(v) 10^((log10(m[[paste0(v, "_f")]]) +
+                            log10(m[[paste0(v, "_b")]])) / 2)
+    nu <- t(vapply(m$label, function(l) {
+      v <- if (is.list(pair_nudge)) pair_nudge[[p]][[l]] else pair_nudge
+      if (is.null(v)) c(-1, 0.8) else v
+    }, numeric(2)))
+    lab <- data.frame(label = m$label, lx = mid(x) * 10^nu[, 1],
+                      ly = mid(y) * 10^nu[, 2])
+    seg <- rbind(
+      data.frame(lab, px = m[[paste0(x, "_f")]], py = m[[paste0(y, "_f")]],
+                 col = "black"),
+      data.frame(lab, px = m[[paste0(x, "_b")]], py = m[[paste0(y, "_b")]],
+                 col = "grey60"))  # line to the faint `bg` point in grey
+    list(
+      geom_segment(data = seg, aes(x = lx, y = ly, xend = px, yend = py),
+                   inherit.aes = FALSE, linewidth = 0.3, colour = seg$col),
+      geom_label(data = lab, aes(lx, ly, label = label), inherit.aes = FALSE,
+                 size = 2.6, colour = "grey25", fill = "white",
+                 linewidth = 0, label.padding = unit(0.1, "lines")))
+  }
+  pan <- function(x, y, fill, xl, yl, title, ref = NULL, cells = NULL,
+                  p = NULL) {
     ggplot(d, aes(.data[[x]], .data[[y]], colour = trust,
                   fill = .data[[fill]], shape = kind)) +
       geom_abline(slope = 1, intercept = 0, linetype = 2, colour = "grey50") +
@@ -187,9 +231,10 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
       (if (!is.null(bg)) geom_point(data = bg, size = 2.4, stroke = 0.8,
                                     alpha = bg_alpha)) +
       geom_point(size = 2.4, stroke = 0.8) +
-      (if (length(label_cells)) ggrepel::geom_text_repel(
-        data = d[d$label %in% label_cells, ], aes(label = label),
-        nudge_x = nudge(1), nudge_y = nudge(2),
+      pair(x, y, p) +
+      (if (length(cells)) ggrepel::geom_text_repel(
+        data = d[d$label %in% cells, ], aes(label = label),
+        nudge_x = nudge(cells, 1, p), nudge_y = nudge(cells, 2, p),
         colour = "grey25", size = 2.6, max.overlaps = Inf,
         segment.size = 0.3, segment.colour = "black", show.legend = FALSE,
         min.segment.length = 0, box.padding = 1, point.padding = 0.2,
@@ -201,13 +246,14 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
       labs(x = xl, y = yl, title = title) + calib_theme()
   }
   list(
-    pan("mcse", "sd", "fill_t", "MCSE (nat)", "realized SD (nat)", "SD"),
+    pan("mcse", "sd", "fill_t", "MCSE (nat)", "realized SD (nat)", "SD",
+        cells = cells_of("sd"), p = "sd"),
     pan("abias_pred", "abias", "fill_b",
         TeX("$|\\textrm{bias}_{\\textrm{pred}}|$ (nat)"),
-        "|realized bias| (nat)", "|bias|"),
+        "|realized bias| (nat)", "|bias|", cells = cells_of("bias"), p = "bias"),
     pan("rmse_pred", "rmse", "fill_t",
         TeX("$\\textrm{rmse}_{\\textrm{pred}}$ (nat)"),
-        "realized RMSE (nat)", "RMSE", ref = 1))
+        "realized RMSE (nat)", "RMSE", ref = 1, cells = cells_of("rmse"), p = "rmse"))
 }
 
 # `arrow_panels()` shows a change per cell: one row per key, an arrow from
@@ -218,12 +264,15 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
 # close for an arrow get none. `bg` (optional, same columns) is drawn faint
 # and shifted up by `nudge`, `d` then shifted down by the same amount.
 arrow_panels <- function(d, what, tcol = TRUST_COLS, bg = NULL,
-                         nudge = 0.2, bg_alpha = 0.2) {
+                         nudge = 0.2, bg_alpha = 0.2, bold_keys = NULL) {
   both <- function(x) x[x$key %in% x$key[x$end == "from"] &
                           x$key %in% x$key[x$end == "to"], ]
   d   <- both(d)
   fr  <- d[d$end == "from", ]
   ord <- fr$key[order(fr$rmse)]
+  # y labels; the keys in `bold_keys` are set in bold with plotmath
+  ylabs <- as.expression(lapply(ord, function(k)
+    if (k %in% bold_keys) bquote(bold(.(k))) else k))
   if (!is.null(bg)) bg <- both(bg[bg$key %in% ord, ]) else nudge <- 0
   sc  <- calib_scales(tcol, wrong = FALSE)
   db <- function(v, tf, xs, xl, title, ref, ylab) {
@@ -254,7 +303,7 @@ arrow_panels <- function(d, what, tcol = TRUST_COLS, bg = NULL,
       geom_vline(xintercept = ref, linewidth = 0.25, colour = "grey50") +
       (if (!is.null(bg)) layers(bg, nudge, bg_alpha)) +
       layers(d, -nudge, 1) +
-      xs + scale_y_discrete(limits = ord) + sc +
+      xs + scale_y_discrete(limits = ord, labels = ylabs) + sc +
       labs(x = xl, y = NULL, title = paste0(title, ", ", what)) +
       calib_theme() +
       theme(panel.grid.major.y = element_blank(),
@@ -274,14 +323,15 @@ arrow_panels <- function(d, what, tcol = TRUST_COLS, bg = NULL,
 
 # `int_panels()`: arrow_panels() from each base cell to its integrated cell.
 # `d` (and `bg`) need cell, is_int, kind, trust, sd, bias, rmse.
-int_panels <- function(d, tcol = TRUST_COLS, bg = NULL) {
+int_panels <- function(d, tcol = TRUST_COLS, bg = NULL, bold_keys = NULL) {
   prep <- function(x) {
     if (is.null(x)) return(NULL)
     x$key <- .int_pair_key(x$cell)
     x$end <- ifelse(x$is_int, "to", "from")
     x
   }
-  arrow_panels(prep(d), "base to integrated cell", tcol, bg = prep(bg))
+  arrow_panels(prep(d), "base to integrated cell", tcol, bg = prep(bg),
+               bold_keys = bold_keys)
 }
 
 # `calib_int_fig()`: top row calib_panels() of the base cells, bottom row
@@ -289,11 +339,13 @@ int_panels <- function(d, tcol = TRUST_COLS, bg = NULL) {
 # `label` for the cells named in `label_cells`. `bg`: a second method,
 # drawn faint behind `d` in both rows.
 calib_int_fig <- function(d, tcol = TRUST_COLS, label_cells = NULL,
-                          label_nudge = NULL, bg = NULL) {
+                          label_nudge = NULL, bg = NULL, bold_keys = NULL,
+                          pair_cells = NULL, pair_nudge = c(-1, 0.8)) {
   top <- calib_panels(d[!d$is_int, ], tcol = tcol, shapes = FALSE,
                       label_cells = label_cells, label_nudge = label_nudge,
+                      pair_cells = pair_cells, pair_nudge = pair_nudge,
                       bg = if (!is.null(bg)) bg[!bg$is_int, ])
-  patchwork::wrap_plots(c(top, int_panels(d, tcol, bg)), ncol = 3,
+  patchwork::wrap_plots(c(top, int_panels(d, tcol, bg, bold_keys)), ncol = 3,
                         heights = c(1, 1)) +
     plot_layout(guides = "collect") & theme(legend.position = "bottom")
 }
@@ -327,8 +379,12 @@ calib_int_fig <- function(d, tcol = TRUST_COLS, label_cells = NULL,
 
 coverage_plot <- function(covl, point_size = 3, base_size = 12, dodge = 0.22,
                           lighten = c(symmetric = 0, asymmetric = 0),
-                          open_sym = FALSE) {
+                          open_sym = FALSE, bold_cells = NULL) {
   lev <- levels(covl$ylab)
+  # y labels; the cells in `bold_cells` (matched on the name before " (")
+  # are set in bold with plotmath
+  ylabs <- as.expression(lapply(lev, function(l)
+    if (sub(" \\(.*$", "", trimws(l)) %in% bold_cells) bquote(bold(.(l))) else l))
   covl$ynum   <- as.integer(covl$ylab)
   covl$ydodge <- covl$ynum + ifelse(covl$interval == "asymmetric", dodge, -dodge)
   wci     <- .wilson_ci(round(covl$coverage * covl$n), covl$n)
@@ -366,7 +422,7 @@ coverage_plot <- function(covl, point_size = 3, base_size = 12, dodge = 0.22,
                        breaks = sort(c(vbrk, 0.95)),
                        expand = expansion(mult = 0.05),
                        guide = guide_axis(check.overlap = FALSE)) +
-    scale_y_continuous(breaks = seq_along(lev), labels = lev,
+    scale_y_continuous(breaks = seq_along(lev), labels = ylabs,
                        limits = c(1, length(lev)),  # blank end rows count too
                        expand = expansion(add = 0.6)) +
     labs(y = NULL) + theme_minimal(base_size = base_size) +
@@ -418,7 +474,7 @@ coverage_plot_split <- function(covl, point_size = 2.4, base_size = 10,
                                 dodge = 0.22,
                                 lighten = c(symmetric = 0, asymmetric = 0),
                                 align_int = FALSE, legend_bottom = FALSE,
-                                open_sym = FALSE) {
+                                open_sym = FALSE, bold_cells = NULL) {
   lev_of <- function(d) as.character(levels(droplevels(d$ylab)))
   base_lev <- lev_of(covl[!covl$is_int, ])
   int_lev  <- lev_of(covl[covl$is_int, ])
@@ -450,7 +506,7 @@ coverage_plot_split <- function(covl, point_size = 2.4, base_size = 10,
     p <- suppressMessages(
       coverage_plot(d, point_size = point_size, base_size = base_size,
                     dodge = dodge, lighten = lighten,
-                    open_sym = open_sym) + xs) +
+                    open_sym = open_sym, bold_cells = bold_cells) + xs) +
       labs(title = title) +
       theme(plot.title = element_text(size = base_size, face = "bold"),
             axis.title.x = element_text(size = base_size * 0.9))
