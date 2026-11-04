@@ -39,6 +39,17 @@ crossref:
   tbl-prefix: Table
 ---
 
+```{r}
+#| label: setup
+#| include: false
+## Figures of the Results section: see R/figures.R and data/.
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      dev = "cairo_pdf")
+set.seed(1)  # ggrepel label placement
+PRE <- "data"
+source("R/figures.R")
+```
+
 ## Motivation {#sec-intro}
 
 <!-- TODO: check all citation keys against the project .bib. -->
@@ -1171,7 +1182,7 @@ distribution of the effect, with 64 points scaled by its standard deviation.
 Gauss--Hermite quadrature, bridge sampling, and the Laplace approximation,
 each combined with PSIS.
 Every method that uses an approximate integral inherits the error of that
-approximation, a point we return to in @sec-integration-discussion.
+approximation, a point we return to in @sec-discussion.
 The other integrated methods (integrated brute force, integrated MixIS) are
 named in the same way as integrated PSIS.
 
@@ -1310,13 +1321,19 @@ IJ total MCSE against the realized SD; a point above the dashed diagonal means
 that the MCSE is too small. The right panel shows the share of runs in which
 the symmetric 95% interval contains the error and the color gives the trusted %.
 
-![The self-diagnostic of the reference methods is calibrated on most cells
-($S = 4000$). Left: IJ total MCSE against the realized SD over 100 runs,
-one point per cell; dashed line: identity. Right: share of runs in which
-the symmetric 95% interval contains the error, with Wilson intervals;
-dashed line: 0.95; trusted % after each cell name.
-](figs/nb01_02_ref.png){#fig-ref-calib
-width=100%}
+```{r}
+#| label: fig-ref-calib
+#| fig-cap: |
+#|   The self-diagnostic of the reference methods is calibrated on most cells
+#|   ($S = 4000$). Left: IJ total MCSE against the realized SD over 100 runs,
+#|   one point per cell; dashed line: identity. Right: share of runs in which
+#|   the symmetric 95% interval contains the error, with Wilson intervals;
+#|   dashed line: 0.95; trusted % after each cell name.
+#| fig-width: 13.5
+#| fig-height: 5.2
+#| out-width: 100%
+fig_ref_calib()
+```
 
 Most points lie close to the diagonal, and most intervals contain the error in
 close to 95% of the runs. The exception is phase2a, the only cell where every
@@ -1373,21 +1390,31 @@ This is the case for the two pupil cells, with about 111 observations per
 group and errors of about $-48$ nat.
 
 #### Does its self-diagnostic flag when brute force is wrong?
-@fig-bf-calib compares, for each cell, the predicted MCSE, bias and RMSE with
-their realized values over the 100 runs. For the MCSE and the RMSE, a point
-above the diagonal means that the self-diagnostic underestimates the error.
-Circles are base cells and triangles integrated cells, linked to their base
-cell by a grey line and the color gives the trusted %.
+The top row of @fig-bf-calib compares, for each base cell, the predicted
+MCSE, bias and RMSE with their realized values over the 100 runs, on one log
+scale. In all three panels, a point above the diagonal means that the
+self-diagnostic underestimates the error, and the color gives the trusted %.
+The bottom row shows the integrated cells.
 
-![The brute force self-diagnostic is calibrated where brute force works and
-rejects every cell with a large error. $S = 4000$: predicted against
-realized MCSE, bias and RMSE, one point per cell, colored by trusted %.
-Circles: base cells; triangles: integrated cells, linked by a grey line
-to their base cell; dashed line: identity.
-](figs/nb03_bf_calib.png){#fig-bf-calib width=100%}
+```{r}
+#| label: fig-bf-calib
+#| fig-cap: |
+#|   The brute force self-diagnostic is calibrated where brute force works and
+#|   rejects every cell with a large error, and integration removes most of
+#|   the error on 12 of 13 cells. $S = 4000$, colored by trusted %. Top:
+#|   predicted against realized SD, absolute bias and RMSE, on one log scale,
+#|   one point per base cell; dashed line: identity. Bottom: realized SD, bias
+#|   and RMSE over the 100 runs for each base cell (circle) and its integrated
+#|   cell (triangle); the arrow points from the base cell to the integrated
+#|   cell; dashed line: 1 nat (SD, RMSE) and 0 (bias).
+#| fig-width: 13
+#| fig-height: 9
+#| out-width: 100%
+fig_bf_calib()
+```
 
 Every cell with a large error is red and lies at a realized RMSE above 1 nat
-in the right panel, so the trust rule rejects all of its runs.
+in the top right panel, so the trust rule rejects all of its runs.
 On 16 of the 18 base cells where brute force is accurate, 79--100% of runs
 are trusted.
 The exceptions are gcse_n_group and sleep_group (realized RMSE 0.88 and
@@ -1397,7 +1424,7 @@ because of the large random error.
 
 #### Does the self-diagnostic give the right sign and and magnitude of the error?
 Where brute force is accurate, its truncGPD MCSE is close to the realized SD
-(left panel of @fig-bf-calib).
+(top left panel of @fig-bf-calib).
 The sign of the bias predictor is right: wherever brute force has a
 relevant bias, it is downward, as predicted.
 @fig-bf-cover shows the share of runs in which the symmetric interval
@@ -1407,14 +1434,21 @@ pupil_group and roaches_p, however, the symmetric interval almost never
 contains the error, while the asymmetric interval, wider on the side of the
 downward bias, contains it in about 95% of the runs.
 
-![The asymmetric interval improves coverage where the bias predictor is
-roughly right. Share of runs in which the 95% interval of brute force
-contains the error: asymmetric interval (triangle) and symmetric interval
-(circle), with Wilson intervals; dashed line: 0.95; trusted % after each cell name.
-](figs/nb04_bf_coverage.png){#fig-bf-cover width=100%}
+```{r}
+#| label: fig-bf-cover
+#| fig-cap: |
+#|   The asymmetric interval improves coverage where the bias predictor is
+#|   roughly right. Share of runs in which the 95% interval of brute force
+#|   contains the error: asymmetric interval (triangle) and symmetric interval
+#|   (circle), with Wilson intervals; dashed line: 0.95; trusted % after each cell name.
+#| fig-width: 7.5
+#| fig-height: 4.4
+#| out-width: 100%
+fig_bf_asym()
+```
 
 The magnitude of the bias predictor is not always right.
-In the middle panel of @fig-bf-calib, a point below the diagonal shows a bias
+In the top middle panel of @fig-bf-calib, a point above the diagonal shows a bias
 predictor that is too small. This is the case on phase2a ($-13$ against a
 realized $-77$ nat), where the full-data posterior puts almost no mass where
 the left-out observation is likely, and on pupil_sigma_group ($-20$ against
@@ -1426,8 +1460,9 @@ instead.
 
 #### Can brute force be repaired?
 On LOGO cells, integration (@sec-integration) helps.
-In @fig-bf-calib, a triangle closer to the diagonal and lower in the right
-panel than its circle shows a smaller error.
+In the bottom row of @fig-bf-calib, an arrow that points left, or towards
+zero for the bias,
+shows a smaller error.
 Integration reduces the RMSE from 0.88 to 0.10 nat on gcse_n_group and from
 0.67 to 0.24 nat on sleep_group, and it removes the whole error on
 pupil_sigma_group ($-48$ to $-0.01$ nat).
@@ -1467,8 +1502,8 @@ force.
 
 ##### How accurate is PSIS?
 @fig-psis-calib has the same layout as @fig-bf-calib.
-PSIS is accurate where the realized bias (middle panel) and the realized RMSE
-(right panel) are small.
+PSIS is accurate where the realized bias (top middle panel) and the realized
+RMSE (top right panel) are small.
 Among the base cells, this is the case on sleep_t, student_r2d2, roaches_nb
 and Mtbh, with a realized RMSE of at most 0.5 nat.
 On sleep_t and student_r2d2, every fold has $\hat{k}_{\mathrm{psis}} < 0.7$
@@ -1486,21 +1521,31 @@ rule rejects its runs.
 On most of them, the predicted RMSE alone is already above 1 nat.
 On five cells (Mth, phase3, sleep, voice and lsat), however, it is below
 1 nat, although the realized RMSE is 1.4 to 3.5 nat.
-These red cells lie left of 1 nat in the right panel, and only the
+These red cells lie left of 1 nat in the top right panel, and only the
 reliability check $\hat{k}_{\mathrm{psis}} < 0.7$ rejects their runs.
 The same check also rejects some accurate runs: on Mtbh and roaches_nb
 (realized RMSE 0.5 and 0.28 nat), only 3% and 6% of runs are trusted, and
 only 5 integrated cells are trusted in 89--100% of runs.
 
-![Above $\hat{k}_{\mathrm{psis}} = 0.7$ the PSIS bias predictor is 10 to 100 times
-too small. PSIS self-diagnostic at $S = 4000$, all cells: predicted
-against realized MCSE, bias and RMSE, colored by trusted %; dashed line:
-identity.](figs/nb07_psis_calib.png){#fig-psis-calib
-width=100%}
+```{r}
+#| label: fig-psis-calib
+#| fig-cap: |
+#|   Above $\hat{k}_{\mathrm{psis}} = 0.7$ the PSIS bias predictor is 10 to 100 times
+#|   too small. PSIS at $S = 4000$, colored by trusted %. Top: predicted
+#|   against realized SD, absolute bias and RMSE, on one log scale, one point
+#|   per base cell; dashed line: identity. Bottom: realized SD, bias and RMSE
+#|   over the 100 runs for each base cell (circle) and its integrated cell
+#|   (triangle); the arrow points from the base cell to the integrated cell;
+#|   dashed line: 1 nat (SD, RMSE) and 0 (bias).
+#| fig-width: 13
+#| fig-height: 9
+#| out-width: 100%
+fig_psis_calib()
+```
 
 ##### Does the self-diagnostic give the right sign and magnitude of the error?
-Where PSIS is accurate, the total MCSE lies close to the realized SD (left
-panel).
+Where PSIS is accurate, the total MCSE lies close to the realized SD (top
+left panel).
 On the cells with many folds with $\hat{k}_{\mathrm{psis}} > 0.7$, it is too
 small by up to a factor of two, for example 1.5 against 2.9 nat on
 pupil_group; these cells lie slightly above the diagonal.
@@ -1516,15 +1561,22 @@ The IJ total lies at 0.92--1.18, the RSS at only 0.55--0.82.
 With the RSS, a 95% interval contains the error in only 78% of the runs,
 against 94% with the IJ total (right panel).
 
-![The IJ total MCSE matches the realized SD; the RSS total is too small.
-IJ and RSS total MCSE against the realized SD (left) and coverage of the
-symmetric interval (right), on the seven PSIS-based combinations with more
-than 90% of runs trusted; dashed lines: 1 (left) and 0.95 (right).
-](figs/nb09_ij_rss.png){#fig-ij-rss width=100%}
+```{r}
+#| label: fig-ij-rss
+#| fig-cap: |
+#|   The IJ total MCSE matches the realized SD; the RSS total is too small.
+#|   IJ and RSS total MCSE against the realized SD (left) and coverage of the
+#|   symmetric interval (right), on the seven PSIS-based combinations with more
+#|   than 90% of runs trusted; dashed lines: 1 (left) and 0.95 (right).
+#| fig-width: 8.5
+#| fig-height: 3.4
+#| out-width: 100%
+fig_mcse_ij()
+```
 
 The direction of the bias predictor is right: on every cell with a relevant
-bias, both the predicted and the realized bias are positive (middle panel of
-@fig-psis-calib).
+bias, both the predicted and the realized bias are positive, so no point is
+hollow in the top middle panel of @fig-psis-calib.
 Its magnitude, however, is far too small where $\hat{k}_{\mathrm{psis}} > 0.7$, by a
 factor of 10 to 100.
 On roaches, for example, it predicts about 15 nat against a realized 249 nat;
@@ -1537,7 +1589,7 @@ On the cells with a large bias, both intervals rarely contain the error.
 
 ##### Can PSIS be repaired?
 Integration (@sec-integration) removes most of the error.
-In @fig-psis-calib, the grey lines connect each base cell with its integrated
+The bottom row of @fig-psis-calib shows each base cell with its integrated
 cell.
 Every integrated cell except pupil_group has a bias of at most 0.36 nat,
 against $+7$ to $+340$ nat for the same LOGO base cells.
@@ -1575,12 +1627,19 @@ The bias predictor after matching is not usable: on seven cells it is
 hundreds or thousands of nats, because the terms after matching have no
 finite variance.
 
-![Moment matching changes the PSIS estimate little on most cells and makes
-it worse on some. PSIS and PSIS + MM per cell: realized SD, absolute bias
-and RMSE, log axes; open points: plain PSIS, filled points: PSIS + MM,
-colored by the trusted % after matching; trusted % before and after in
-parentheses.](figs/nb10_psis_mm.png){#fig-psis-mm
-width=100%}
+```{r}
+#| label: fig-psis-mm
+#| fig-cap: |
+#|   Moment matching changes the PSIS estimate little on most cells and makes
+#|   it worse on some. PSIS and PSIS + MM per cell: realized SD, absolute bias
+#|   and RMSE, log axes; open points: plain PSIS, filled points: PSIS + MM,
+#|   colored by the trusted % after matching; trusted % before and after in
+#|   parentheses.
+#| fig-width: 11
+#| fig-height: 5.2
+#| out-width: 100%
+fig_psismm_pairs()
+```
 
 ##### Is moment matching useful as a check?
 Mostly yes.
@@ -1640,21 +1699,31 @@ Where MixIS is accurate, 89--100% of runs on the integrated cells are trusted.
 The exception is sleep: its error exceeds 1 nat in 74% of runs, and the trust
 rule trusts 4 runs, each with an error between 1.3 and 4.6 nat.
 
-![MixIS is calibrated on the cells where it is accurate and rejects every cell
-where it fails, except sleep. MixIS self-diagnostic at $S = 4000$, all
-cells: predicted against realized MCSE, bias and RMSE; circles: base
-cells, triangles: integrated cells; dashed line: identity.
-](figs/nb13_mixis_calib.png){#fig-mixis-calib
-width=100%}
+```{r}
+#| label: fig-mixis-calib
+#| fig-cap: |
+#|   MixIS is calibrated on the cells where it is accurate and rejects every cell
+#|   where it fails, except sleep. MixIS at $S = 4000$, colored by trusted %.
+#|   Top: predicted against realized SD, absolute
+#|   bias and RMSE, on one log scale, one point per base cell; hollow: the bias
+#|   predictor has the wrong sign; dashed line: identity. Bottom: realized SD,
+#|   bias and RMSE over the 100 runs for each base cell (circle) and its
+#|   integrated cell (triangle); the arrow points from the base cell to the
+#|   integrated cell; dashed line: 1 nat (SD, RMSE) and 0 (bias).
+#| fig-width: 13
+#| fig-height: 9
+#| out-width: 100%
+fig_mixis_calib()
+```
 
 ##### Does the self-diagnostic give the right sign and magnitude of the error?
 Where MixIS is accurate, its total MCSE is close to the realized SD; these
-green cells lie on the diagonal in the left panel.
+green cells lie on the diagonal in the top left panel.
 Counting the common term correctly is essential: estimated separately, it
 would overstate the total MCSE 15 to 20 times, and treating the folds as
 independent would understate it up to three times.
 Where MixIS fails, the predicted error is far too small: the red cells lie far
-above the diagonal in the right panel.
+above the diagonal in the top right panel.
 Both intervals then rarely contain the error; on the trusted cells, they
 contain it in about 95% of the runs or somewhat fewer.
 
@@ -1684,9 +1753,9 @@ threshold.
 
 *Is balanced MixIS more accurate than MixIS?*
 On most cells, yes.
-@fig-bal-calib has the same layout as @fig-mixis-calib; filled points are
-balanced MixIS, open points standard MixIS, and a grey line links the two
-results of a cell.
+@fig-bal-calib has the same layout as @fig-mixis-calib; balanced MixIS is
+drawn in full color, and standard MixIS, as in @fig-mixis-calib, faint behind
+it.
 Its realized RMSE is smaller than that of standard MixIS on 26 of the 36
 cells computed with both.
 It also reduces the error on cells that stay untrusted, for example on
@@ -1697,11 +1766,22 @@ The bias therefore stays large on the base cells of verbagg_group ($+65$
 nat) and of the two pupil cells ($+85$ and $+91$ nat) and on phase2a
 ($+106$ nat).
 
-![Balancing moves most cells toward the diagonal. Balanced MixIS
-self-diagnostic at $S = 4000$: predicted against realized MCSE, bias and
-RMSE, each cell linked by a grey line to standard MixIS; dashed line:
-identity.](figs/nb15_bal_calib.png){#fig-bal-calib
-width=100%}
+```{r}
+#| label: fig-bal-calib
+#| fig-cap: |
+#|   Balancing moves most cells toward the diagonal. Balanced MixIS at
+#|   $S = 4000$, colored by trusted %, with standard MixIS faint behind it.
+#|   Top: predicted against realized SD, absolute bias and RMSE, on one log
+#|   scale, one point per base cell; hollow: the bias predictor has the wrong
+#|   sign; dashed line: identity. Bottom: realized SD, bias and RMSE for each
+#|   base cell (circle) and its integrated cell (triangle); standard MixIS
+#|   shifted up, balanced MixIS down; dashed line: 1 nat (SD, RMSE) and 0
+#|   (bias).
+#| fig-width: 13
+#| fig-height: 9
+#| out-width: 100%
+fig_mixis_bal_calib()
+```
 
 *Does its self-diagnostic flag when balanced MixIS cannot be trusted?*
 On all cells but one.
@@ -1724,7 +1804,8 @@ verified the modes directly.
 
 *Does the self-diagnostic give the right sign and magnitude of the error?*
 Its self-diagnostic is better calibrated than that of standard MixIS on
-25 cells; in @fig-bal-calib, most grey lines point toward the diagonal.
+25 cells; in @fig-bal-calib, most full-color points lie closer to the diagonal than
+their faint counterparts.
 @fig-bal-cover shows the coverage of the two intervals, with the same
 markers as @fig-bf-cover.
 The asymmetric interval contains the error in close to 95% of the runs on
@@ -1732,12 +1813,18 @@ most cells.
 This holds also on the untrusted gcse and nabiximols_group cells, where
 the bias predictor is close to the remaining bias.
 
-![The asymmetric interval of balanced MixIS contains the error in close to
-95% of the runs, except where the bias is structural. Share of runs in
-which the 95% interval contains the error: asymmetric interval (triangle)
-and symmetric interval (circle); dashed line: 0.95; trusted % after each cell name.
-](figs/nb16_bal_coverage.png){#fig-bal-cover
-width=100%}
+```{r}
+#| label: fig-bal-cover
+#| fig-cap: |
+#|   The asymmetric interval of balanced MixIS contains the error in close to
+#|   95% of the runs, except where the bias is structural. Share of runs in
+#|   which the 95% interval contains the error: asymmetric interval (triangle)
+#|   and symmetric interval (circle); dashed line: 0.95; trusted % after each cell name.
+#| fig-width: 7.5
+#| fig-height: 4.4
+#| out-width: 100%
+fig_mixis_bal_asym()
+```
 
 *What does balancing cost?*
 Where the folds are already similar, it adds Monte Carlo variance.
@@ -1832,7 +1919,175 @@ The self-diagnostic makes this decision possible, because it gives the
 magnitude of the computational error that the user would accept.
 
 ## Discussion {#sec-discussion}
-TODO
+
+In this paper, we investigated the Monte Carlo error of CV methods.
+We checked how well current diagnostics flag the cases where a CV estimate
+is wrong, and where they fall short.
+We then gave every CV method a self-diagnostic: an estimate of the error of
+the total CV estimate, together with a trust rule that tells a user whether
+to trust the estimate.
+The trust rule combines the predicted RMSE, which joins the MCSE and the
+bias predictor, with the reliability checks of each method, such as
+Pareto-$\hat{k}$ for PSIS or the overlap check of the CV bridge, into one
+decision.
+
+Earlier evaluations of CV approximations used brute force as the reference
+and treated it as exact [@vehtari_bayesian_2016; @vehtari_practical_2017;
+@silva_robust_2023; @bindoff_partial_2026].
+Our results do not invalidate these evaluations, but they narrow the
+conditions under which they hold.
+When the data model fits the data and no fold has an extreme influence,
+brute force is accurate on 18 of the 19 base cells (@sec-bruteforce).
+It fails, however, in three scenarios, and its trust rule rejects every run
+in all three.
+*Too-narrow data model:* a few observations lie far in the tail of their
+predictive distribution, as on roaches_p ($-18$ nat) and phase2a
+($-77$ nat). Such a failure is then also a sign that the model does not fit,
+and the remedy may be a better model rather than a better CV method.
+*Many folds:* small fold biases add up, as on verbagg_group with 316 folds
+($-5$ nat).
+*Influential groups:* when a left-out group has many observations, few
+draws from its population distribution fall where its data are likely.
+This is the case for the two pupil cells, with about 111 observations per
+group and errors of about $-48$ nat.
+Integration removes the whole error on pupil_sigma_group, but on
+pupil_group it removes less than half ($-48$ to $-30$ nat).
+
+The self-diagnostic of brute force also explains why
+@paananen_implicitly_2021 found Pareto-$\hat{k}$ to flag biased runs, while
+@riha_approximating_2026 observed accurate estimates with $\hat{k}$ above
+0.7 (@sec-background-bf).
+Pareto-$\hat{k}$ sees that the values $p(y_i \mid \theta_s)$ have a heavy
+tail, but not where this tail ends; the truncGPD MCSE adds this bound,
+$y_{\max}$, and turns the shape of the tail into an error in nat
+(@sec-diag-bf).
+
+The CV bridge is a good general reference: it is accurate enough to serve
+as the reference on 22 of our 24 base cells (@tbl-cells).
+On roaches, it carries an offset of about $-0.15$ nat against integrated
+PSIS, which we therefore use as the reference.
+On pupil_group, its checks correctly reject the folds where it fails, in every
+run.
+The CV bridge is more accurate than brute force for two reasons.
+It uses the full-data draws, which brute force ignores, in addition to the
+leave-fold-out draws.
+And its terms are bounded, so a few extreme draws cannot dominate the
+estimate, as they do for brute force when $p(y_i \mid \theta_s)$ has a
+heavy tail.
+It is also more accurate than bridge sampling of the two marginal
+likelihoods [@riha_approximating_2026], because it estimates their ratio
+directly, so that much of the error cancels.
+
+We checked the CV bridge in two ways (@sec-reference-check).
+From $S = 4000$ to $S = 16000$, its mean changes by at most 0.11 nat on 23
+of the 24 references and by 0.31 nat on verbagg_group, so a bias that
+shrinks with $S$ is small.
+Integrated PSIS, which shares no computation with the CV bridge, agrees
+with the references to within 0.36 nat on every integrated cell except
+roaches, whose reference it is, and pupil_group, where it fails.
+A bias that does not shrink with $S$ is therefore unlikely on these cells.
+
+PSIS is accurate only when every $\hat{k}_{\mathrm{psis}}$ is below 0.7,
+which confirms the threshold of @vehtari_pareto_2024, and its trust rule
+rejects the runs where some fold exceeds it.
+Moment matching does not reliably improve the PSIS estimate, in agreement
+with @riha_approximating_2026 and @bindoff_partial_2026.
+It often brings $\hat{k}$ below 0.7 without improving the estimate,
+probably because the transform is fitted to the same draws that it then
+reweights [@riha_approximating_2026].
+Fitting the transform on one half of the draws and the estimate on the
+other half removes this bias, but the variance grows so much that the
+RMSE does not decrease (Code availability, section *PSIS + moment
+matching*).
+Moment matching is therefore useful as a check on PSIS rather than as an
+estimator, and as a check it adds correct trust on most cells, except on
+sleep and mcycle_gp.
+
+MixIS is more robust than PSIS [@silva_robust_2023], but
+@silva_robust_2023 gave no MCSE or diagnostic, so a user could not decide
+whether to trust an estimate.
+With the self-diagnostic, this decision becomes possible: MixIS is more
+accurate than PSIS on most cells, and its trust rule rejects every run
+where it fails, except on sleep.
+The false trust on sleep comes from the common term of the mixture: where
+a few components dominate, it is poorly estimated, and the predicted RMSE
+is too small.
+@silva_robust_2023 also noted that unequal weights of the mixture
+components might improve efficiency, but they gave no rule for choosing
+them.
+We set the weights proportional to
+$\exp(\widehat{\mathrm{elpd}}^{\mathrm{psis}}_i)$, which balances the
+mixture across the folds.
+Balancing reduces the error on 26 of the 36 cells and repairs the failure
+of MixIS on sleep, sleep_group and bangladesh_group, but it cannot repair a
+data model that is too narrow or a fold with an extreme influence.
+Its trust rule fails on one cell, pupil_group (int-an), where all chains
+probably missed the same mode.
+Where the folds are already similar, balancing adds Monte Carlo variance,
+but more draws remove it, and the self-diagnostic of a run with
+$S = 4000$ predicts this, as on Mh and lsat.
+
+Integration is not a CV method but a change to what is computed, so it
+can be combined with any of them (@sec-integration).
+It reduced the error of every method on most LOGO cells; for PSIS, it
+turned biases of $+7$ to $+340$ nat on the LOGO base cells into at most
+0.36 nat on their integrated cells, except on pupil_group
+(@sec-fast-psis).
+Its cost depends on the rule.
+Integrating within MCMC is faster for the analytic and mode-centered
+Gauss--Hermite marginals, and integrating after MCMC is faster for the
+Laplace and the other quadrature marginals (Code availability, appendix
+*Integration rules per cell and timing*).
+After MCMC, the integral can also be computed only when a self-diagnostic
+warns.
+Its accuracy also depends on the rule: of the rules we tried,
+moment-matched Gauss--Hermite nodes were the most robust, but no rule was
+accurate on every cell.
+
+The main risk of integration is that the self-diagnostic cannot see the
+error of the integral, because the integral is computed in the same way in
+every draw and every run.
+With the plain Laplace approximation, integrated PSIS on verbagg_group has
+a bias of $-22$ nat, almost the same in every fold, yet its largest
+$\hat{k}_{\mathrm{psis}}$ is at most 0.40, its MCSE is close to the
+realized SD, and every run is trusted.
+Integrated MixIS with the same approximation has the same bias, so the
+agreement between the two methods says nothing about the integral that
+they share.
+A quadrature rule can fail in the same way: with a 64-node Gauss--Hermite
+rule placed according to the population distribution, the kind used by
+@bindoff_partial_2026, integrated PSIS, MixIS and balanced MixIS are
+4.5--7 nat below the reference on pupil_sigma_group, again with normal
+diagnostics, whereas a mode-centered
+rule is within a few tenths of a nat (Code availability, appendix *An
+independent integration route is needed to check the marginal*).
+The importance sampling correction removes the error of the Laplace
+approximation, but we know of no general detector for this error.
+
+### Limitations {#sec-limitations}
+
+The thresholds of the trust rules are choices: 0.7 for Pareto-$\hat{k}$
+and 0.3 for the bridge MCSE follow earlier work [@vehtari_pareto_2024;
+@micaletto_bridge_2026], the 1-nat threshold and the others are ours, and
+none is derived from a bound.
+The 1-nat threshold already causes false alarms, as on gcse_n_group and
+sleep_group, where brute force is accurate but every run is rejected, and
+it does not depend on the difference between the models being compared:
+a user whose models differ by 20 nat can accept a larger error than one
+whose models differ by 2 nat.
+Folds with an extreme influence remain the hardest cases, as on
+pupil_group; @bindoff_partial_2026 predicts such failures of PSIS from the
+structure of the model, before any computation, but we know of no similar
+prediction for brute force and the mixture methods.
+We studied LOO and LOGO with folds that are conditionally independent
+given the parameters, and the Monte Carlo error of a single elpd, not the
+error of a difference between two models or the uncertainty from having
+finite data [@sivula_uncertainty_2022].
+All runs used the No-U-Turn sampler of Stan with Pathfinder
+initialization, so the mixture methods may behave differently with other
+samplers, and we did not compare the computing time of the CV methods.
+Finally, our cells were chosen to make the methods fail, so the shares in
+this paper are not estimates of how often each method fails in practice.
 
 ## Code availability {.unnumbered}
 
@@ -1882,7 +2137,7 @@ loobench.]
 | run; $r$, $R$ | one computation with one set of draws; run index; 100 runs | @sec-background-bf, @sec-testbed-cells |
 | $m$; $\widehat{\mathrm{elpd}}_m$, $\widehat{\mathrm{elpd}}_{m,i}$ | method; its estimate of the elpd and of fold term $i$ in one run | @sec-framework-diag |
 | superscript bf, psis, mixis, bridge | quantity of that method, e.g. $\widehat{\mathrm{elpd}}_i^{\mathrm{bf}}$, $\mathrm{mcse}_i^{\mathrm{psis}}$ | @sec-framework-diag |
-| self-diagnostic; reliability checks; trust rule | error estimate with its checks; tests of whether the error estimate can be believed; decision trusted or not trusted | @sec-problem, @sec-framework-diag |
+| self-diagnostic; reliability checks; trust rule | error estimate with its checks; tests of whether the error estimate can be believed; decision trusted or not trusted | @sec-intro, @sec-framework-diag |
 | $\mathrm{mcse}_{\mathrm{total}}$ | MCSE of the elpd estimate | @sec-framework-diag |
 | $\mathrm{bias}_{\mathrm{pred}}$; $\mathrm{rmse}_{\mathrm{pred}}$ | bias predictor; predicted RMSE | @sec-framework-diag |
 | asymmetric interval | 95% interval for the error, wider on the side of $\mathrm{bias}_{\mathrm{pred}}$ | @sec-framework-diag |
@@ -1997,7 +2252,8 @@ each part of its self-diagnostic (@sec-framework).
 | Balanced MixIS | as MixIS | as MixIS | as MixIS | as MixIS | as MixIS |
 | Integrated methods | none (integral after MCMC) | as the method | as the method | as the method; the integral itself is not checked | as the method |
 
-: The self-diagnostic of every method. All thresholds are our choices.
+: The self-diagnostic of every method. The thresholds 0.7 for Pareto-$\hat{k}$
+and 0.3 for the bridge MCSE follow earlier work; the others are our choices.
 {#tbl-methods}
 
 ## Choice of the upper bound $y_{\max}$ {#sec-ymax}
@@ -2036,11 +2292,18 @@ times. Figure 17 shows about 11 times on verbagg_group, both bounds
 overpredicting on pupil_group, and only the final bound underpredicting on
 pupil_sigma_group. Which is current?]
 
-![Predicted against realized RMSE of brute force with the physical or soft
-bound alone (open circles) and with the final bound $y_{\max}$ (filled
-circles), per cell ($S = 4000$, 100 runs); log scale; dashed line: 1,
-calibrated; right of it, the error is overpredicted.
-](figs/nb17_ymax.png){#fig-ymax width=80%}
+```{r}
+#| label: fig-ymax
+#| fig-cap: |
+#|   Predicted against realized RMSE of brute force with the physical or soft
+#|   bound alone (open circles) and with the final bound $y_{\max}$ (filled
+#|   circles), per cell ($S = 4000$, 100 runs); log scale; dashed line: 1,
+#|   calibrated; right of it, the error is overpredicted.
+#| fig-width: 7
+#| fig-height: 5.6
+#| out-width: 80%
+fig_bf_bounds()
+```
 
 ## Moment matching for brute force {#sec-bf-mm}
 
