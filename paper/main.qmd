@@ -8,12 +8,12 @@ date: today
 abstract: |
   Cross-validation (CV) for Bayesian models is computed from a finite number of
   posterior draws, so every CV estimate has a Monte Carlo error. Current
-  diagnostics check each fold separately, and brute force, which refits the model
+  diagnostics check each fold separately, and brute-force, which refits the model
   once for every fold, usually serves as the reference. We give every CV method a
   self-diagnostic: an estimate of the error of the total CV estimate, with a bias
   predictor of known sign, and a trust rule that decides whether the estimate can
   be trusted. In 100 runs on each of 37 combinations of models and data sets, we
-  check whether these self-diagnostics are calibrated. Brute force can fail in
+  check whether these self-diagnostics are calibrated. brute-force can fail in
   specific scenarios, but its self-diagnostic flags these cases, and the new CV
   bridge method provides a more accurate reference. We also introduce balanced
   mixture importance sampling and, based on our results, propose a practical
@@ -57,15 +57,12 @@ source("R/figures.R")
 After fitting a Bayesian model we usually want to know how well it predicts
 new data, either to evaluate the model on its own or to choose between
 several models [@vehtari_practical_2017].
-For this purpose, the data are often split into a training set, used to fit
-the model, and a test set, the new data, used to evaluate its predictive
-performance.
 New data, however, are not always available, and *cross-validation* (CV)
 therefore evaluates the predictive performance of a model with the training
 data: it leaves out part of the data, the *fold*, fits the model to the
 rest, and evaluates the predictive density of the fold.
 
-The direct way to compute CV, *brute force*, refits the model once for every
+The direct way to compute CV, *brute-force*, refits the model once for every
 fold.
 It is often considered the "gold standard", but it is also computationally
 expensive.
@@ -84,15 +81,15 @@ reliability of each fold. Diagnostics that check the error of the total CV
 estimate itself (in the following *self-diagnostics*) have received less
 attention. Developing them requires new error estimates and
 a reference value against which to check whether these estimates are
-calibrated. In CV, brute force is usually used as this reference
+calibrated. In CV, brute-force is usually used as this reference
 [@vehtari_bayesian_2016; @vehtari_practical_2017; @riha_approximating_2026],
-but @paananen_implicitly_2021 already showed that the brute force estimate can
+but @paananen_implicitly_2021 showed that the brute-force estimate can
 itself be biased, for example when one observation is an outlier. This raises
 two questions.
 
-- **Q1.** Is there a reference that is more accurate than brute force
+- **Q1.** Is there a reference that is more accurate than brute-force
   (@sec-reference-check)?
-- **Q2.** Is brute force a good reference, and can a self-diagnostic flag
+- **Q2.** Is brute-force a good reference, and can a self-diagnostic flag
   the cases where its estimate is wrong (@sec-bruteforce)?
 
 Once an accurate reference is available, we can re-evaluate the *fast
@@ -115,7 +112,7 @@ estimate of the error of its total CV estimate, together with a *trust rule*
 that decides whether the estimate can be trusted.
 We check whether these self-diagnostics are calibrated on 37 combinations of
 models and data sets. We introduce a new method, the *CV bridge*, which gives a
-more accurate reference than brute force, and we show that brute force can be
+more accurate reference than brute-force, and we show that brute-force can be
 wrong but that its self-diagnostic flags these cases. 
 Of the fast methods, PSIS is accurate only when every Pareto-$\hat{k}$ is below
 0.7, moment matching is useful as a check rather than as an estimator, and
@@ -131,7 +128,7 @@ methods in use today and their diagnostics. @sec-framework develops the
 self-diagnostic and the trust rule.
 @sec-methods-new introduces two new variants of CV methods, and
 @sec-integration shows how integrating out group-specific parameters makes
-any CV method more accurate.
+CV methods more accurate.
 @sec-experiments checks whether the self-diagnostic is calibrated, for
 the existing and the new CV methods. @sec-workflow turns the results into a
 practical workflow, and @sec-discussion discusses our findings and their
@@ -152,7 +149,7 @@ Let $y = (y_1, \dots, y_n)$ be the data and $\theta$ the parameters of the
 model.
 Covariates, where a model has them, are omitted from the notation for
 simplicity.
-If the observations are conditionally independent given $\theta$, the joint
+If the observations are modelled conditionally independent given $\theta$, the joint
 model for the data and the parameters is
 $p(y, \theta) = p(\theta) \prod_{i=1}^{n} p(y_i \mid \theta)$,
 where $p(\theta)$ is the prior distribution of the parameters and
@@ -205,7 +202,7 @@ LOGO in this form measures how well the model predicts a new group
 In the following, we describe the CV methods for LOO; for LOGO, replace $i$
 by $g$.
 
-### Brute force {#sec-background-bf}
+### brute-force {#sec-background-bf}
 
 In brute-force CV we obtain $S$ draws $\theta_1, \dots, \theta_S$ from the
 leave-fold-out posterior, usually with a new run of *Markov chain Monte
@@ -216,9 +213,9 @@ $$
 \widehat{\mathrm{elpd}}_i = \log \hat{p}_i .
 $$
 For any method, $\hat{p}_i$ denotes its estimate of $p(y_i \mid y_{-i})$.
-The cost of brute force is one MCMC run per fold.
+The cost of brute-force is one MCMC run per fold.
 
-Like every CV method in this paper, brute force computes the estimate from a
+Like every CV method in this paper, brute-force computes the estimate from a
 finite number of posterior draws, so the estimate has a *Monte Carlo
 error*: if the computation is repeated with a new random seed, that is, in
 a new *run*, the estimate changes.
@@ -228,7 +225,7 @@ is the sum of the variances of the fold terms [@cooper_bayesian_2024].
 For the methods which use the same draws for all folds this is not
 true, and @sec-framework-diag shows why the difference matters.
 
-Brute force is usually treated as exact, and in practice it is rarely
+brute-force is usually treated as exact, and in practice it is rarely
 checked [@vehtari_bayesian_2016; @vehtari_practical_2017].
 Its random error can be quantified by the *Monte Carlo standard error*
 (MCSE), an estimate of the standard deviation over runs, of each fold term
@@ -236,13 +233,13 @@ and of their sum [@cooper_bayesian_2024], but so far this has mainly been
 used to show that the error is small, not as a diagnostic that decides
 whether an estimate can be trusted.
 
-Brute force, however, can itself be biased.
+brute-force, however, can itself be biased.
 @paananen_implicitly_2021 fitted a normal model to data with one outlier,
 a case where the leave-one-out value is known analytically, and found
-brute force increasingly biased as the magnitude of the outlier increased.
-They used Pareto-$\hat{k}$ as a diagnostic for brute force, and it flagged
+brute-force increasingly biased as the magnitude of the outlier increased.
+They used Pareto-$\hat{k}$ as a diagnostic for brute-force, and it flagged
 these runs.
-@riha_approximating_2026, in contrast, observed brute force estimates that
+@riha_approximating_2026, in contrast, observed brute-force estimates that
 stayed close to their reference while Pareto-$\hat{k}$ exceeded its
 canonical threshold 0.7, and concluded that other diagnostics may be needed.
 Pareto-$\hat{k}$ sees that the observed values $p(y_i \mid \theta_s)$ look like
@@ -328,10 +325,9 @@ not be used.
 
 ### Mixture importance sampling {#sec-background-mixis}
 
-The extreme weights of PSIS come from its proposal, the full-data posterior,
-which can be far from the leave-fold-out posterior.
-*Mixture importance sampling* (MixIS) uses a different proposal
-[@silva_robust_2023].
+The extreme weights of PSIS arise when its proposal, the full-data posterior,
+is far from the leave-fold-out posterior.
+*Mixture importance sampling* [MixIS, @silva_robust_2023] uses a different proposal.
 It runs MCMC once on
 $$
 q_{\mathrm{mix}}(\theta) \propto p(\theta \mid y)
@@ -358,7 +354,7 @@ components, that is, factors in front of the terms $1/p(y_{i'} \mid \theta)$.
 efficiency, but they give no rule for choosing them and use equal weights.
 
 While the advantages of MixIS are well understood, @silva_robust_2023
-propose no MCSE or diagnostic for it, so a user cannot decide whether to
+propose no MCSE or diagnostic for it, so users have been uncertain when to
 trust its estimate.
 @sec-diag-mixis provides a self-diagnostic, the balanced variant introduced
 in @sec-methods-new makes MixIS more
@@ -413,7 +409,7 @@ proposal distribution to estimate $p(y)$ and $p(y_{-g})$ and so obtain
 a reference value for LOGO. @riha_approximating_2026 also investigate
 the use of bridge sampling to estimate $p(y_g \mid \phi)$ at each
 posterior draw of $\phi$, and use these estimates with
-PSIS.
+PSIS (see also @sec-integration).
 
 @sec-methods-new introduces the *CV bridge* method, which uses
 the draws from both the full-data posterior and the leave-fold-out posterior
@@ -428,7 +424,7 @@ serve as the reference in the experiments.
 To answer the questions introduced in @sec-intro, a method must report
 how wrong its estimate is.
 This section derives such a self-diagnostic in general and then computes it
-for brute force, PSIS, moment matching and MixIS.
+for brute-force, PSIS, moment matching and MixIS.
 
 ### The error of an elpd estimate {#sec-framework-diag}
 
@@ -482,7 +478,7 @@ In every method of this paper, the fold estimate is built from logarithms
 of Monte Carlo means.
 We write such a mean as $\bar{a}_i = \frac{1}{S} \sum_s a_{i,s},$
 where the values $a_{i,s}$ are computed from the draws $\theta_s$.
-The fold estimate is $\log \bar{a}_i$ for brute force, $-\log \bar{a}_i$
+The fold estimate is $\log \bar{a}_i$ for brute-force, $-\log \bar{a}_i$
 for PSIS, and the difference of two such logarithms for MixIS; the
 subsections on the three methods define $a_{i,s}$ for each.
 The derivations that follow are stated for a single logarithm of a mean,
@@ -541,7 +537,7 @@ $\log \bar{a}_i - \log \bar{b}_i$ (MixIS), it applies to both means, and their
 covariance enters as well; the MixIS subsection gives the formula.
 @eq-delta works when the values $a_{i,s}$ have similar magnitude across the
 draws. When a few draws give much larger values $a_{i,s}$ than all others,
-their distribution has a heavy upper tail. For brute force, where
+their distribution has a heavy upper tail. For brute-force, where
 $a_{i,s} = p(y_i \mid \theta_s)$, this happens for example when $y_i$ is
 unlikely under most draws and very likely under a few. The largest values are
 then rarely drawn, the sample standard deviation misses them, and the MCSE is
@@ -615,9 +611,9 @@ The following subsections give, for each method, the error estimate, the
 reliability checks and the trust rule.
 Appendix [-@sec-methods-table] collects them in one table.
 
-### Brute force {#sec-diag-bf}
+### brute-force {#sec-diag-bf}
 
-For brute force, the fold estimate is
+For brute-force, the fold estimate is
 $$
 \widehat{\mathrm{elpd}}_i^{\mathrm{bf}} = \log \hat{p}_i,
 \qquad
@@ -691,13 +687,13 @@ with the truncGPD MCSE.
 At $\hat{k} > 1$, both $\tau_S$ and the full-data maximum grow with $S$,
 and with them the bias predictor, although the bias itself shrinks; the
 predictor then holds only for the $S$ at which it is computed.
-Brute force needs no additional reliability check, because the truncGPD MCSE already
+brute-force needs no additional reliability check, because the truncGPD MCSE already
 accounts for a heavy tail.
 
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
-**Self-diagnostic of brute force.**
+**Self-diagnostic of brute-force.**
 $$
 \mathrm{mcse}_i^{\mathrm{bf}} = \mathrm{mcse}_{\mathrm{truncGPD},i},
 \qquad
@@ -754,7 +750,7 @@ $$
   \geq -\log \frac{1}{p(y_i \mid y_{-i})} = \mathrm{elpd}_i ,
 $$
 and the bias is upward.
-For the bias predictor we apply the truncated tail model of brute force to
+For the bias predictor we apply the truncated tail model of brute-force to
 the raw weights, before Pareto smoothing.
 The weights have no physical bound, so only $\tau_S$ applies, and the
 squared truncGPD MCSE of the raw weights is divided by $\mathrm{relESS}_i$.
@@ -790,10 +786,10 @@ fold passes the reliability check.
 
 ### Moment matching {#sec-framework-mm}
 
-Moment matching (@sec-background-mm) can be added to brute force and to
+Moment matching (@sec-background-mm) can be added to brute-force and to
 PSIS, in two different roles.
 
-For brute force, the draws already come from the leave-fold-out
+For brute-force, the draws already come from the leave-fold-out
 posterior, so there is no mismatch between proposal and target to correct.
 Instead, moment matching moves the draws toward the region where
 $p(y_i \mid \theta)$ is large, which reduces the error of the mean
@@ -808,7 +804,7 @@ On a fold with an extreme tail, however, the shift can move the draws into
 a region where the leave-fold-out posterior has little mass, so a matched
 fold keeps its estimate only if the Pareto-$\hat{k}$ of the matched terms,
 $\hat{k}_{\mathrm{mm}}$, is at most 0.7, and otherwise returns to the
-plain brute force estimate.
+plain brute-force estimate.
 
 For PSIS, moment matching transforms the full-data draws of each fold with
 $\hat{k}_{\mathrm{psis}} > 0.7$ and repeats the importance sampling
@@ -826,7 +822,7 @@ cannot help, so we use it as a check only when fewer than 8% of the folds do.
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
 **Self-diagnostic with moment matching.**\
-*Brute force + MM:* as brute force, with the truncGPD MCSE of the matched
+*brute-force + MM:* as brute-force, with the truncGPD MCSE of the matched
 terms on matched folds; a matched fold is kept only if
 $\hat{k}_{\mathrm{mm}} \leq 0.7$.\
 *PSIS + MM:* estimate, MCSE and bias predictor of plain PSIS; used as a check
@@ -920,14 +916,14 @@ mixture run, including $\mathrm{ESS}(u)$.\
 A self-diagnostic tells whether an estimate can be trusted, but it cannot
 make the estimate more accurate.
 This section proposes two new variants of CV methods.
-The CV bridge uses all draws of brute force, and we propose it as the new
+The CV bridge uses all draws of brute-force, and we propose it as the new
 reference for evaluating the other methods. Balanced MixIS makes MixIS more
 accurate when the folds differ strongly. For each, we give the estimator and
 then its self-diagnostic in the scheme of @sec-framework-diag.
 
 ### CV bridge {#sec-reference-bridge}
 
-Brute force uses the draws from the leave-fold-out posterior and ignores
+brute-force uses the draws from the leave-fold-out posterior and ignores
 the draws from the full-data posterior, although both are available.
 @sec-background-bridge described how bridge sampling with normal
 proposals can estimate the normalizing constants of
@@ -972,7 +968,7 @@ The CV bridge then needs only the log densities at both draw sets and a
 few iterations, which costs little compared with the MCMC runs of brute
 force.
 
-Unlike the values $p(y_i \mid \theta_s)$ of brute force, the terms are
+Unlike the values $p(y_i \mid \theta_s)$ of brute-force, the terms are
 bounded, $N_{i,s} \leq 1/\omega_{\mathrm{f}}$ and
 $D_{i,s} \leq 1/(\omega_{\mathrm{l}} \hat{\lambda}_i)$, so a few extreme
 draws cannot dominate the estimate [@gronau_tutorial_2017], and no tail model is needed
@@ -1034,7 +1030,7 @@ where $\tilde{\lambda}_i$ is @eq-bridge computed with
 $\tilde{\theta}^{\mathrm{f}}_s$ in place of $\theta^{\mathrm{f}}_s$.
 We keep the plain estimate wherever it passes, because the shift adds
 Monte Carlo error that the IJ total MCSE does not account for.
-Unlike brute force + bridge sampling [@riha_approximating_2026], which
+Unlike brute-force + bridge sampling [@riha_approximating_2026], which
 estimates $p(y)$ and $p(y_{-i})$ separately so that their errors add, the
 CV bridge estimates their ratio directly, and much of the error cancels.
 Bridge sampling of the two marginal likelihoods, each against its own
@@ -1134,7 +1130,9 @@ $m_\alpha$ warns when the prediction is unreliable.
 
 Integration is not a way to compute CV but a change to what is computed,
 and it can be combined with any of the methods of @sec-background.
-Both brute force and importance sampling handle the group-specific parameters $b_g$
+We include integration of group-specific parameters to increase
+the variability in the behavior of examples in our experiments.
+Both brute-force and importance sampling handle the group-specific parameters $b_g$
 by sampling them, together with $\phi$, and the CV computation uses
 *conditional* terms $p(y_g \mid b_g, \phi)$.
 An *integrated* computation uses terms
@@ -1147,7 +1145,7 @@ In LOGO the parameters $b_g$ of the left-out group are informed only by
 the population distribution, so their leave-fold-out posterior is far
 from their full-data posterior, and importance weights that depend on
 $b_g$ tend to have heavy tails.
-Brute force has a difficulty of its own.
+brute-force has a difficulty of its own.
 The refit without group $g$ contains no data from the group, so it gives
 draws of $\phi$ but no information about $b_g$.
 The usual refit therefore draws $b_g$ from $p(b_g \mid \phi)$ for each draw
@@ -1188,7 +1186,7 @@ Gauss--Hermite quadrature, bridge sampling, and the Laplace approximation,
 each combined with PSIS.
 Every method that uses an approximate integral inherits the error of that
 approximation, a point we return to in @sec-discussion.
-The other integrated methods (integrated brute force, integrated MixIS) are
+The other integrated methods (integrated brute-force, integrated MixIS) are
 named in the same way as integrated PSIS.
 
 The integration rule depends on the data model and the dimension of $b_g$. For
@@ -1219,11 +1217,11 @@ error they predict from a single run matches the error that the CV
 methods actually make.
 We compute each method 100 times on up to 37 combinations of models and
 data sets and compare its estimates with an accurate reference.
-We start where the motivation of this paper starts: brute force is the usual
+We start where the motivation of this paper starts: brute-force is the usual
 reference, but it can be biased. To measure its error at all, we first need a
 more accurate reference. Q1 therefore checks whether the CV bridge is accurate
 enough to serve as the reference, and all later results rely on it. Q2 then
-asks whether brute force is accurate, and whether its self-diagnostic flags
+asks whether brute-force is accurate, and whether its self-diagnostic flags
 the cases where it is not. Q3 evaluates the fast methods, and Q4 asks whether
 balancing makes MixIS more accurate.
 
@@ -1246,10 +1244,10 @@ folds, posterior dimensions and references (@tbl-cells), and the integration
 rule of each integrated LOGO cell (@tbl-int-cells).
 
 The design is not fully crossed: not every method is computed on every cell.
-Integrated brute force is computed on all 13 integrated cells. PSIS + MM is
-computed on the LOO base cells and on 9 of the 13 integrated cells. Brute force + MM is
-computed on every base cell except verbagg_group, and we report it on the cells where the brute force trust rule rejects at least
-one run, because we apply moment matching to brute force only where its
+Integrated brute-force is computed on all 13 integrated cells. PSIS + MM is
+computed on the LOO base cells and on 9 of the 13 integrated cells. brute-force + MM is
+computed on every base cell except verbagg_group, and we report it on the cells where the brute-force trust rule rejects at least
+one run, because we apply moment matching to brute-force only where its
 self-diagnostic warns (@sec-framework-mm).
 The notebook (Code availability, appendix *Per-method per-cell result tables*)
 lists the cells of each method.
@@ -1286,7 +1284,7 @@ self-diagnostic is calibrated when the two agree.
 We fit the models with CmdStan through cmdstanr [@gabry_cmdstanr_2024] and
 brms [@burkner_brms_2017], compute PSIS and moment matching for PSIS with
 the loo package [@vehtari_loo_2022], Pareto-$\hat{k}$ with the posterior
-package [@burkner_posterior_2024], and moment matching for brute force with
+package [@burkner_posterior_2024], and moment matching for brute-force with
 the iwmm package of @paananen_implicitly_2021.
 All methods are implemented in the R package loobench
 (see \url{https://github.com/avehtari/loobench}).
@@ -1329,7 +1327,7 @@ the integrated model (@tbl-cells).
 #### Does the CV bridge report its own error correctly?
 A user computes the CV bridge once and must rely on its MCSE. To check the
 MCSE, we computed each reference method also with $S = 4000$ in each of the
-100 runs, from the draws of brute force. We compared these runs with the mean
+100 runs, from the draws of brute-force. We compared these runs with the mean
 of the same method at $S = 16000$. In @fig-ref-calib, the left panel plots the
 IJ total MCSE against the realized SD; a point above the dashed diagonal means
 that the MCSE is too small. The right panel shows the share of runs in which
@@ -1384,15 +1382,15 @@ finds the folds where the CV bridge fails.
 \end{minipage}}\par
 ```
 
-### Q2: Is brute force a good reference? {#sec-bruteforce}
+### Q2: Is brute-force a good reference? {#sec-bruteforce}
 
-#### How accurate is brute force?
-Brute force is accurate when the data model fits the data and no fold has an
+#### How accurate is brute-force?
+brute-force is accurate when the data model fits the data and no fold has an
 extreme influence.
 On 18 of the 19 base cells of this kind, its realized bias is at most
 0.45 nat and its realized RMSE is below 1 nat. For roaches, the bias
 is small ($-0.55$ nat), but the random error is large (SD 1.1 nat).
-However, brute force fails in three scenarios:
+However, brute-force fails in three scenarios:
 *Too-narrow data model:* a few observations lie far in the tail of their
 predictive distribution. Their values $p(y_i \mid \theta_s)$ then have a heavy
 upper tail, and the fold estimate is biased downward (@sec-framework-diag).
@@ -1400,13 +1398,13 @@ This is the case for roaches_p ($-18$ nat) and phase2a ($-77$ nat).
 *Many folds:* the bias of the elpd is the sum of the fold biases, so small
 fold biases add up. This is the case for verbagg_group, with 316 folds and an
 error of $-5$ nat, although no single fold has a large error.
-*Influential groups:* in LOGO, brute force draws the parameters of the
+*Influential groups:* in LOGO, brute-force draws the parameters of the
 left-out group from their population distribution. When a group has many
 observations, few draws fall where its data are likely (@sec-integration).
 This is the case for the two pupil cells, with about 111 observations per
 group and errors of about $-48$ nat.
 
-#### Does its self-diagnostic flag when brute force is wrong?
+#### Does its self-diagnostic flag when brute-force is wrong?
 The top row of @fig-bf-calib compares, for each base cell, the predicted
 MCSE, bias and RMSE with their realized values over the 100 runs, on one log
 scale. In all three panels, a point above the diagonal means that the
@@ -1416,7 +1414,7 @@ The bottom row shows the integrated cells.
 ```{r}
 #| label: fig-bf-calib
 #| fig-cap: |
-#|   The brute force self-diagnostic is calibrated where brute force works and
+#|   The brute-force self-diagnostic is calibrated where brute-force works and
 #|   rejects every cell with a large error, and integration removes most of
 #|   the error on 12 of 13 cells. $S = 4000$, colored by trusted %. Top:
 #|   predicted against realized SD, absolute bias and RMSE, on one log scale,
@@ -1432,7 +1430,7 @@ fig_bf_calib()
 
 Every cell with a large error is red and lies at a realized RMSE above 1 nat
 in the top right panel, so the trust rule rejects all of its runs.
-On 16 of the 18 base cells where brute force is accurate, 79--100% of runs
+On 16 of the 18 base cells where brute-force is accurate, 79--100% of runs
 are trusted.
 The exceptions are gcse_n_group and sleep_group (realized RMSE 0.88 and
 0.67 nat), where the trust rule rejects every run.
@@ -1440,10 +1438,10 @@ On roaches, rejecting every run is right: its realized RMSE is 1.3 nat,
 because of the large random error.
 
 #### Does the self-diagnostic give the right sign and magnitude of the error?
-Where brute force is accurate, its truncGPD MCSE is close to the realized SD
+Where brute-force is accurate, its truncGPD MCSE is close to the realized SD
 on most cells (top left panel of @fig-bf-calib); on five cells it is 1.6 to 2.6
 times larger, which is the safe direction.
-The sign of the bias predictor is right: wherever brute force has a
+The sign of the bias predictor is right: wherever brute-force has a
 relevant bias, it is downward, as predicted.
 @fig-bf-cover shows the share of runs in which the symmetric interval
 (circle) and the asymmetric interval (triangle) contain the error. On most
@@ -1456,7 +1454,7 @@ downward bias, contains it in every run.
 #| label: fig-bf-cover
 #| fig-cap: |
 #|   The asymmetric interval improves coverage where the bias predictor is
-#|   roughly right. Share of runs in which the 95% interval of brute force
+#|   roughly right. Share of runs in which the 95% interval of brute-force
 #|   contains the error: asymmetric interval (triangle) and symmetric interval
 #|   (circle), with Wilson intervals; dashed line: 0.95; trusted % after each cell name.
 #| fig-width: 7.5
@@ -1476,7 +1474,7 @@ $S = 16000$.
 On roaches_p, verbagg_group and pupil_group, the bias predictor is too large
 instead.
 
-#### Can brute force be repaired?
+#### Can brute-force be repaired?
 On the hierarchical cells, integration (@sec-integration) helps.
 In the bottom row of @fig-bf-calib, an arrow that points left, or towards
 zero for the bias,
@@ -1491,7 +1489,7 @@ On the cells with a too-narrow data model, moment matching
 (@sec-framework-mm), applied only to the folds where the self-diagnostic
 warns, reduces the error from $-17.9$ to $-0.44$ nat on roaches_p and from
 $-77$ to $-0.9$ nat on phase2a (Appendix [-@sec-bf-mm]).
-A user who has run brute force, however, does not need it.
+A user who has run brute-force, however, does not need it.
 The CV bridge is computed from the same draws, without new MCMC runs, and it
 is more accurate or as accurate on these cells (@sec-reference-check).
 We therefore recommend the CV bridge instead of moment matching.
@@ -1500,10 +1498,10 @@ We therefore recommend the CV bridge instead of moment matching.
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
 **Answer to Q2.**
-Not on its own. Brute force can be strongly biased when the data model is too
+Not on its own. brute-force can be strongly biased when the data model is too
 narrow, when there are many folds, or when a left-out group is influential.
 Its self-diagnostic flags these cases. Integration repairs some of them, and
-the CV bridge, computed from the same draws, gives a more accurate reference.
+the CV bridge, computed from the same draws, is more accurate.
 ```{=latex}
 \end{minipage}}\par
 ```
@@ -1528,7 +1526,7 @@ full-data posterior is a poor proposal for their leave-fold-out posterior, and
 the weights have a heavy tail (@sec-background-psis).
 PSIS is then strongly biased upward. Based on these results, it may look like
 PSIS is rarely accurate, but we intentionally selected many hard cells, and
-in practice PSIS is more often accurate enough.
+in practice PSIS is often accurate enough.
 
 ```{r}
 #| label: fig-psis-calib
@@ -1886,7 +1884,7 @@ We recommend the following steps:
    before step 4.
    Where the Laplace approximation is used, use the importance sampling
    correction.
-6. Run brute force and the CV bridge together (@sec-reference-bridge), with
+6. Run brute-force and the CV bridge together (@sec-reference-bridge), with
    integration if it is available.
    The two use the same draws, so both results come from one computation,
    and the draws of each fold need not be stored.
@@ -1920,13 +1918,13 @@ bias predictor, with the reliability checks of each method, such as
 Pareto-$\hat{k}$ for PSIS or the overlap check of the CV bridge, into one
 decision.
 
-Earlier evaluations of CV approximations used brute force as the reference
+Earlier evaluations of CV approximations used brute-force as the reference
 and treated it as exact [@vehtari_bayesian_2016; @vehtari_practical_2017;
 @silva_robust_2023; @bindoff_partial_2026].
 Our results do not invalidate these evaluations, but they narrow the
 conditions under which they hold.
 When the data model fits the data and no fold has an extreme influence,
-brute force is accurate on 18 of the 19 base cells (@sec-bruteforce).
+brute-force is accurate on 18 of the 19 base cells (@sec-bruteforce).
 It fails, however, in three scenarios, and its trust rule rejects every run
 in all three.
 *Too-narrow data model:* a few observations lie far in the tail of their
@@ -1942,7 +1940,7 @@ group and errors of about $-48$ nat.
 Integration removes the whole error on pupil_sigma_group, but on
 pupil_group it removes less than half ($-48$ to $-30$ nat).
 
-The self-diagnostic of brute force also explains why
+The self-diagnostic of brute-force also explains why
 @paananen_implicitly_2021 found Pareto-$\hat{k}$ to flag biased runs, while
 @riha_approximating_2026 observed accurate estimates with $\hat{k}$ above
 0.7 (@sec-background-bf).
@@ -1957,11 +1955,11 @@ On roaches, it carries an offset of about $-0.15$ nat against integrated
 PSIS, which we therefore use as the reference.
 On pupil_group, its checks correctly reject the folds where it fails, in every
 run.
-The CV bridge is more accurate than brute force for two reasons.
-It uses the full-data draws, which brute force ignores, in addition to the
+The CV bridge is more accurate than brute-force for two reasons.
+It uses the full-data draws, which brute-force ignores, in addition to the
 leave-fold-out draws.
 And its terms are bounded, so a few extreme draws cannot dominate the
-estimate, as they do for brute force when $p(y_i \mid \theta_s)$ has a
+estimate, as they do for brute-force when $p(y_i \mid \theta_s)$ has a
 heavy tail.
 It is also more accurate than bridge sampling of the two marginal
 likelihoods [@riha_approximating_2026], because it estimates their ratio
@@ -2061,14 +2059,14 @@ and 0.3 for the bridge MCSE follow earlier work [@vehtari_pareto_2024;
 @micaletto_bridge_2026], the 1-nat threshold and the others are ours, and
 none is derived from a bound.
 The 1-nat threshold already causes false alarms, as on gcse_n_group and
-sleep_group, where brute force is accurate but every run is rejected, and
+sleep_group, where brute-force is accurate but every run is rejected, and
 it does not depend on the difference between the models being compared:
 a user whose models differ by 20 nat can accept a larger error than one
 whose models differ by 2 nat.
 Folds with an extreme influence remain the hardest cases, as on
 pupil_group; @bindoff_partial_2026 predicts such failures of PSIS from the
 structure of the model, before any computation, but we know of no similar
-prediction for brute force and the mixture methods.
+prediction for brute-force and the mixture methods.
 We studied LOO and LOGO with folds that are conditionally independent
 given the parameters, and the Monte Carlo error of a single elpd, not the
 error of a difference between two models or the uncertainty from having
@@ -2118,7 +2116,7 @@ loobench.]
 | MCSE; $\mathrm{mcse}_i$; $\mathrm{mcse}_u$, $\mathrm{mcse}_{v,i}$ | Monte Carlo standard error; MCSE of fold term $i$; MCSEs of the two MixIS terms | @sec-background-bf, @sec-framework-diag, @sec-diag-mixis |
 | $w_{i,s}$, $\tilde{w}_{i,s}$ | importance weight; smoothed weight scaled to sum to one | @sec-background-psis, @sec-diag-psis |
 | GPD; $M$; $c$, $\hat{\sigma}$ | generalized Pareto distribution; number of largest values in the tail fit; its threshold and scale | @sec-background-psis, @sec-diag-bf |
-| Pareto-$\hat{k}$ | shape of the generalized Pareto tail fit; $\hat{k}_{\mathrm{psis}}$ (PSIS weights), $\hat{k}_{\mathrm{bf}}$ (brute force values), $\hat{k}_{\mathrm{mm}}$, $\hat{k}_w$ (after moment matching), $\hat{k}(u)$ (MixIS common weights) | @sec-background-psis, @sec-diag-psis, @sec-framework-mm, @sec-diag-mixis |
+| Pareto-$\hat{k}$ | shape of the generalized Pareto tail fit; $\hat{k}_{\mathrm{psis}}$ (PSIS weights), $\hat{k}_{\mathrm{bf}}$ (brute-force values), $\hat{k}_{\mathrm{mm}}$, $\hat{k}_w$ (after moment matching), $\hat{k}(u)$ (MixIS common weights) | @sec-background-psis, @sec-diag-psis, @sec-framework-mm, @sec-diag-mixis |
 | MM | moment matching | @sec-background-mm |
 | MixIS; $q_{\mathrm{mix}}$ | mixture importance sampling; its mixture proposal | @sec-background-mixis |
 | $u_s$, $v_{i,s}$ | common weights and fold weights of MixIS | @sec-background-mixis, @sec-diag-mixis |
@@ -2234,9 +2232,9 @@ each part of its self-diagnostic (@sec-framework).
 
 | Method | Extra sampling | Total MCSE | Bias predictor | Reliability checks | Trusted when |
 | :------------ | :---------- | :---------- | :---------- | :------------------ | :------------------ |
-| Brute force | one MCMC run per fold | truncGPD, RSS over folds | downward | none | predicted RMSE $<$ 1 nat |
-| Brute force + MM | as brute force | truncGPD on matched folds | downward | $\hat{k}_{\mathrm{mm}} \leq 0.7$ to keep a matched fold | predicted RMSE $<$ 1 nat |
-| CV bridge | as brute force | IJ | none | finite, MCSE $<$ 0.3, gap $\leq$ 50 nat (per fold) | every fold passes |
+| brute-force | one MCMC run per fold | truncGPD, RSS over folds | downward | none | predicted RMSE $<$ 1 nat |
+| brute-force + MM | as brute-force | truncGPD on matched folds | downward | $\hat{k}_{\mathrm{mm}} \leq 0.7$ to keep a matched fold | predicted RMSE $<$ 1 nat |
+| CV bridge | as brute-force | IJ | none | finite, MCSE $<$ 0.3, gap $\leq$ 50 nat (per fold) | every fold passes |
 | PSIS | none | IJ | upward | $\hat{k}_{\mathrm{psis}} < 0.7$ | predicted RMSE $<$ 1 nat and every $\hat{k}_{\mathrm{psis}} < 0.7$ |
 | PSIS + MM | none | as PSIS | as PSIS (estimate of PSIS is reported) | fewer than 8% of folds with $\hat{k}_{\mathrm{psis}} > 0.7$; $\hat{k}_w < 0.7$ | as PSIS, with warnings withdrawn |
 | MixIS | one MCMC run on the mixture | IJ with common term | upward ($v$) and downward (common) | $\hat{k}(u)$ warns; MCMC convergence incl. $\mathrm{ESS}(u)$ checked first | predicted RMSE $<$ 1 nat |
@@ -2249,7 +2247,7 @@ and 0.3 for the bridge MCSE follow earlier work; the others are our choices.
 
 ## Choice of the upper bound $y_{\max}$ {#sec-ymax}
 
-The truncGPD MCSE of brute force needs an upper bound $y_{\max}$ on the
+The truncGPD MCSE of brute-force needs an upper bound $y_{\max}$ on the
 values $p(y_i \mid \theta_s)$ (@sec-diag-bf).
 We use the smallest of the physical or soft bound and the full-data
 maximum $\max_s p(y_i \mid \theta^{\mathrm{f}}_s)$.
@@ -2266,7 +2264,7 @@ Without the left-out data, the leave-fold-out posterior usually moves away
 from $y_i$, so its largest value of $p(y_i \mid \theta_s)$ usually stays
 below the full-data maximum.
 
-@fig-ymax compares the two choices on every cell with a brute force
+@fig-ymax compares the two choices on every cell with a brute-force
 result.
 On the LOGO cells gcse_n_group, gcse_bb_group, sleep_group and
 sleep_t_group, the realized error is small.
@@ -2288,7 +2286,7 @@ likely.
 ```{r}
 #| label: fig-ymax
 #| fig-cap: |
-#|   Predicted against realized RMSE of brute force with the physical or soft
+#|   Predicted against realized RMSE of brute-force with the physical or soft
 #|   bound alone (open circles) and with the final bound $y_{\max}$ (filled
 #|   circles), per cell ($S = 4000$, 100 runs); log scale; dashed line: 1,
 #|   calibrated; right of it, the error is overpredicted.
@@ -2298,9 +2296,9 @@ likely.
 fig_bf_bounds()
 ```
 
-## Moment matching for brute force {#sec-bf-mm}
+## Moment matching for brute-force {#sec-bf-mm}
 
-We apply moment matching to brute force as defined in
+We apply moment matching to brute-force as defined in
 @sec-framework-mm: only on folds where
 $|\mathrm{bias}_{\mathrm{pred},i}| > 1$ nat or
 $\hat{k}_{\mathrm{bf}} > 1$, and a matched estimate is kept only when
