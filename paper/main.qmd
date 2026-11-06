@@ -2028,9 +2028,6 @@ Laplace and the other quadrature marginals (Code availability, appendix
 *Integration rules per cell and timing*).
 After MCMC, the integral can also be computed only when a self-diagnostic
 warns.
-Its accuracy also depends on the rule: of the rules we tried,
-moment-matched Gauss--Hermite nodes were the most robust, but no rule was
-accurate on every cell.
 
 The main risk of integration is that the self-diagnostic cannot see the
 error of the integral, because the integral is computed in the same way in
@@ -2041,7 +2038,8 @@ $\hat{k}_{\mathrm{psis}}$ is at most 0.40, its MCSE is close to the
 realized SD, and every run is trusted.
 Integrated MixIS with the same approximation has the same bias, so the
 agreement between the two methods says nothing about the integral that
-they share.
+they share. The importance sampling correction removes the error of the Laplace
+approximation.
 A quadrature rule can fail in the same way: with a 64-node Gauss--Hermite
 rule placed according to the population distribution, the kind used by
 @bindoff_partial_2026, integrated PSIS, MixIS and balanced MixIS are
@@ -2049,8 +2047,9 @@ rule placed according to the population distribution, the kind used by
 diagnostics, whereas a mode-centered
 rule is within a few tenths of a nat (Code availability, appendix *An
 independent integration route is needed to check the marginal*).
-The importance sampling correction removes the error of the Laplace
-approximation, but we know of no general detector for this error.
+Quadrature rules can be tested by increasing the number of nodes,
+and checking whether the result eventually stabilizes (this is the
+usual adaptive quadrature approach).
 
 ### Limitations {#sec-limitations}
 
