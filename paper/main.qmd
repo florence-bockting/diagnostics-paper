@@ -611,7 +611,7 @@ The following subsections give, for each method, the error estimate, the
 reliability checks and the trust rule.
 Appendix [-@sec-methods-table] collects them in one table.
 
-### brute-force {#sec-diag-bf}
+### Brute-force {#sec-diag-bf}
 
 For brute-force, the fold estimate is
 $$
