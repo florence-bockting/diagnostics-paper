@@ -1145,7 +1145,7 @@ In LOGO the parameters $b_g$ of the left-out group are informed only by
 the population distribution, so their leave-fold-out posterior is far
 from their full-data posterior, and importance weights that depend on
 $b_g$ tend to have heavy tails.
-brute-force has a difficulty of its own.
+Brute-force has a difficulty of its own.
 The refit without group $g$ contains no data from the group, so it gives
 draws of $\phi$ but no information about $b_g$.
 The usual refit therefore draws $b_g$ from $p(b_g \mid \phi)$ for each draw
