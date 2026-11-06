@@ -46,7 +46,7 @@ for f in included:
 figs = len(re.findall(r"#fig-|label: fig-", "".join(open(f).read() for f, *_ in rows)))
 pages = pdf_pages("main.pdf")
 lines = [f"# Length report ({datetime.date.today()})", "",
-         f"- PDF pages (A4, 11pt, 2.5 cm margins): {pages}",
+         f"- PDF pages (A4, 11pt, predoc2): {pages}",
          f"- Words in main text (comments, math, figures excluded): {total}",
          f"- Figures: {figs}", "",
          "| Section file | Words | TODOs |", "|:--|--:|--:|"]

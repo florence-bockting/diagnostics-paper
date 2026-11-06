@@ -20,18 +20,20 @@ abstract: |
   workflow that tells a user what to do when a self-diagnostic flags a problem.
 format:
   pdf:
-    documentclass: article
+    documentclass: predoc2cvdiag
+    classoption: [11pt, twoside]
     papersize: a4
-    fontsize: 11pt
-    geometry: margin=2.5cm
     number-sections: true
     number-depth: 2
+    fig-pos: t
+    pdf-engine: pdflatex
+    cite-method: biblatex
+    biblio-style: authoryear-comp
+    biblatexoptions: [indexing=cite]
     toc: false
-    colorlinks: true
-    keep-tex: false
-    fig-pos: "htbp"
+    include-in-header: predoc2_header.tex
+    keep-tex: true
 bibliography: references.bib
-link-citations: true
 shift-heading-level-by: -1
 crossref:
   sec-prefix: Section
