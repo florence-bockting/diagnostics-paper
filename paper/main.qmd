@@ -233,7 +233,7 @@ and of their sum [@cooper_bayesian_2024], but so far this has mainly been
 used to show that the error is small, not as a diagnostic that decides
 whether an estimate can be trusted.
 
-brute-force, however, can itself be biased.
+Brute-force, however, can itself be biased.
 @paananen_implicitly_2021 fitted a normal model to data with one outlier,
 a case where the leave-one-out value is known analytically, and found
 brute-force increasingly biased as the magnitude of the outlier increased.
