@@ -1498,7 +1498,7 @@ We therefore recommend the CV bridge instead of moment matching.
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
 **Answer to Q2.**
-Not on its own. brute-force can be strongly biased when the data model is too
+Not on its own. Brute-force can be strongly biased when the data model is too
 narrow, when there are many folds, or when a left-out group is influential.
 Its self-diagnostic flags these cases. Integration repairs some of them, and
 the CV bridge, computed from the same draws, is more accurate.
