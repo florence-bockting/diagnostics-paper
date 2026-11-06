@@ -2232,7 +2232,7 @@ each part of its self-diagnostic (@sec-framework).
 | Method | Extra sampling | Total MCSE | Bias predictor | Reliability checks | Trusted when |
 | :------------ | :---------- | :---------- | :---------- | :------------------ | :------------------ |
 | Brute-force | one MCMC run per fold | truncGPD, RSS over folds | downward | none | predicted RMSE $<$ 1 nat |
-| brute-force + MM | as brute-force | truncGPD on matched folds | downward | $\hat{k}_{\mathrm{mm}} \leq 0.7$ to keep a matched fold | predicted RMSE $<$ 1 nat |
+| Brute-force + MM | as brute-force | truncGPD on matched folds | downward | $\hat{k}_{\mathrm{mm}} \leq 0.7$ to keep a matched fold | predicted RMSE $<$ 1 nat |
 | CV bridge | as brute-force | IJ | none | finite, MCSE $<$ 0.3, gap $\leq$ 50 nat (per fold) | every fold passes |
 | PSIS | none | IJ | upward | $\hat{k}_{\mathrm{psis}} < 0.7$ | predicted RMSE $<$ 1 nat and every $\hat{k}_{\mathrm{psis}} < 0.7$ |
 | PSIS + MM | none | as PSIS | as PSIS (estimate of PSIS is reported) | fewer than 8% of folds with $\hat{k}_{\mathrm{psis}} > 0.7$; $\hat{k}_w < 0.7$ | as PSIS, with warnings withdrawn |
