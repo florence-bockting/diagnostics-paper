@@ -2158,7 +2158,7 @@ is; possible sources posteriordb and @merkle_bayesian_2019 for
 verbagg_group (316 persons, 24 items; L34). Confirm before citing.]
 
 | Scope | Cell | Data model | Folds | Dim. | Reference |
-|:----|:--------------------------|:-------------------|----:|----:|:---------------|
+|:------|:------------------------|:-------------------|----:|----:|:---------------|
 | LOO | Mh | capture--recapture | 385 | 388 | CV bridge |
 | LOO | Mtbh | capture--recapture | 146 | 154 | CV bridge |
 | LOO | Mth | capture--recapture | 387 | 394 | CV bridge |
