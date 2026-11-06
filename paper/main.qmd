@@ -1245,7 +1245,7 @@ rule of each integrated LOGO cell (@tbl-int-cells).
 
 The design is not fully crossed: not every method is computed on every cell.
 Integrated brute-force is computed on all 13 integrated cells. PSIS + MM is
-computed on the LOO base cells and on 9 of the 13 integrated cells. brute-force + MM is
+computed on the LOO base cells and on 9 of the 13 integrated cells. Brute-force + MM is
 computed on every base cell except verbagg_group, and we report it on the cells where the brute-force trust rule rejects at least
 one run, because we apply moment matching to brute-force only where its
 self-diagnostic warns (@sec-framework-mm).
