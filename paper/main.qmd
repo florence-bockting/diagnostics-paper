@@ -822,7 +822,7 @@ cannot help, so we use it as a check only when fewer than 8% of the folds do.
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
 **Self-diagnostic with moment matching.**\
-*brute-force + MM:* as brute-force, with the truncGPD MCSE of the matched
+*Brute-force + MM:* as brute-force, with the truncGPD MCSE of the matched
 terms on matched folds; a matched fold is kept only if
 $\hat{k}_{\mathrm{mm}} \leq 0.7$.\
 *PSIS + MM:* estimate, MCSE and bias predictor of plain PSIS; used as a check
