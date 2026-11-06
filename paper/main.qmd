@@ -1385,7 +1385,7 @@ finds the folds where the CV bridge fails.
 ### Q2: Is brute-force a good reference? {#sec-bruteforce}
 
 #### How accurate is brute-force?
-brute-force is accurate when the data model fits the data and no fold has an
+Brute-force is accurate when the data model fits the data and no fold has an
 extreme influence.
 On 18 of the 19 base cells of this kind, its realized bias is at most
 0.45 nat and its realized RMSE is below 1 nat. For roaches, the bias
