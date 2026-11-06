@@ -7,4 +7,5 @@ literature/
 paper/.quarto/
 paper/main.pdf
 paper/main.tex
+paper/main_files/
 paper/length_report.md
