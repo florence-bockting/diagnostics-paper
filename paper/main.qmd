@@ -202,7 +202,7 @@ LOGO in this form measures how well the model predicts a new group
 In the following, we describe the CV methods for LOO; for LOGO, replace $i$
 by $g$.
 
-### brute-force {#sec-background-bf}
+### Brute-force {#sec-background-bf}
 
 In brute-force CV we obtain $S$ draws $\theta_1, \dots, \theta_S$ from the
 leave-fold-out posterior, usually with a new run of *Markov chain Monte
