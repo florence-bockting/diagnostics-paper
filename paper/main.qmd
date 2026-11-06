@@ -225,7 +225,7 @@ is the sum of the variances of the fold terms [@cooper_bayesian_2024].
 For the methods which use the same draws for all folds this is not
 true, and @sec-framework-diag shows why the difference matters.
 
-brute-force is usually treated as exact, and in practice it is rarely
+Brute-force is usually treated as exact, and in practice it is rarely
 checked [@vehtari_bayesian_2016; @vehtari_practical_2017].
 Its random error can be quantified by the *Monte Carlo standard error*
 (MCSE), an estimate of the standard deviation over runs, of each fold term
