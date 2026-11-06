@@ -13,7 +13,7 @@ abstract: |
   self-diagnostic: an estimate of the error of the total CV estimate, with a bias
   predictor of known sign, and a trust rule that decides whether the estimate can
   be trusted. In 100 runs on each of 37 combinations of models and data sets, we
-  check whether these self-diagnostics are calibrated. brute-force can fail in
+  check whether these self-diagnostics are calibrated. Brute-force can fail in
   specific scenarios, but its self-diagnostic flags these cases, and the new CV
   bridge method provides a more accurate reference. We also introduce balanced
   mixture importance sampling and, based on our results, propose a practical
