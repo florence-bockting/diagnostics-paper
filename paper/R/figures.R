@@ -157,24 +157,58 @@ psis_tab <- .psis_pr |>
 
 ## ======================== figures ========================
 
+## Label shifts of Figure 1 (left panel): a named list of c(x, y), in log10
+## units, as `label_nudge` of calib_int_fig(). The names are the labels as
+## drawn ("_grp" or "_group" both match). ggrepel still moves each label
+## a little after the shift, so that no labels overlap. A label not in the
+## list gets the default shift: LOGO labels left of their dots, LOO labels
+## right of them (NUDGE_REF_DEFAULT, distance from the dot). ggrepel moves
+## the labels only up or down, so they keep the order of the dots.
+## Example: list("roaches" = c(0.3, -0.2), "pupil_grp (int)" = c(-0.5, 0))
+NUDGE_REF <- list("pupil_grp (int)" = c(0.3, 0),   # right instead of left
+                  "roaches (int)"   = c(-0.3, 0),  # left instead of right
+                  "phase2a"         = c(-0.3, 0),  # left instead of right
+                  "pupil_sigma_grp (int)" = c(0.3, 0),  # right instead of left
+                  "roaches"         = c(-0.3, 0),  # left instead of right
+                  "gcse_bb_grp"     = c(0.3, 0.1), # right, between lsat and Mth
+                  "sleep"           = c(-0.3, 0),  # left instead of right
+                  "sleep_t"         = c(-0.3, 0))  # left instead of right
+NUDGE_REF_DEFAULT <- 0.3
+## Exception to the shared text size: the labels of this panel are smaller
+## (pt on the page; the other figures use 0.9 * FIG_PT = 7.2 pt).
+LABEL_PT_REF <- 6
+
 ## notebook chunk: fig-between-mcse
-fig_between_mcse <- function() {
+fig_between_mcse <- function(label_nudge = NUDGE_REF) {
   ij <- readRDS(file.path(PRE, "reference_mcse_ij.rds"))
   ij$label <- sub("(_data-|-).*$", "", ij$cell)
   ij$label <- ifelse(ij$int, paste0(ij$label, " (int)"), ij$label)
+  names(label_nudge) <- cell_lab(names(label_nudge))
+  side <- ifelse(ij$scope == "LOGO", -1, 1)  # -1: left, 1: right
+  def  <- cbind(side * NUDGE_REF_DEFAULT, 0)
+  nudge <- function(i) vapply(seq_len(nrow(ij)), function(k) {
+    v <- label_nudge[[cell_lab(ij$label[k])]]
+    if (is.null(v)) def[k, i] else v[i]
+  }, numeric(1))
+  nx <- nudge(1); ny <- nudge(2)
+  ij$hjust <- ifelse(nx < 0, 1, 0)  # left of the dot: text ends there
   b <- khroma::colour("bright")(7)
   scol <- c(LOO = unname(b[1]), LOGO = unname(b[5]))
   ggplot(ij, aes(ij, sd_realized, colour = scope)) +
     geom_abline(slope = 1, intercept = 0, linetype = 2, colour = "grey50") +
     geom_point(size = 2.2) +
-    ggrepel::geom_text_repel(aes(label = label), size = 2.6,
-      max.overlaps = Inf, segment.size = 0.2, segment.colour = "grey70",
-      show.legend = FALSE, min.segment.length = 0) +
-    scale_x_log10() + scale_y_log10() +
+    ggrepel::geom_text_repel(aes(label = cell_lab(label), hjust = hjust),
+      size = fig_label_size() * LABEL_PT_REF / (0.9 * FIG_PT),
+      nudge_x = nx, nudge_y = ny, max.overlaps = Inf,
+      direction = "y", box.padding = 0.15, point.padding = 0.2,
+      segment.size = 0.2,
+      segment.colour = "grey70", show.legend = FALSE,
+      min.segment.length = 0, seed = 1) +
+    scale_x_log10(expand = expansion(mult = c(0.2, 0.05))) + scale_y_log10() +
     scale_colour_manual(values = scol, name = NULL) +
     labs(x = "predicted cell-total MCSE (nat)",
          y = "realized cross-run SD (nat)") +
-    theme_minimal(base_size = 12) +
+    fig_theme() +
     theme(legend.position = "bottom", panel.grid.minor = element_blank())
 }
 
@@ -198,15 +232,25 @@ fig_between_cov <- function() {
     dplyr::mutate(ylab = factor(ylab, levels = ord),
                   interval = factor("symmetric",
                                     levels = c("symmetric", "asymmetric")))
-  ## one interval type only: no shape legend, points on the row centre
-  coverage_plot(covl, point_size = 3, base_size = 12, dodge = 0) +
-    guides(shape = "none")
+  ## one interval type only: no shape legend, points on the row centre.
+  ## The x axis starts at 0.6: the lowest interval bound is 0.61.
+  ## Invisible points give every trust level a legend key.
+  dummy <- data.frame(coverage = 0.8, y = 1,
+                      ckey = paste(levels(covl$trust), "asymmetric", sep = "|"))
+  coverage_plot(covl, point_size = 3, dodge = 0, xlim = c(0.6, 1)) +
+    geom_point(data = dummy, aes(coverage, y, colour = ckey),
+               inherit.aes = FALSE, alpha = 0, size = 3) +
+    guides(shape = "none",
+           colour = guide_legend(nrow = 1,
+                                 override.aes = list(alpha = 1, shape = 16))) +
+    theme(legend.position = "bottom")
 }
 
 ## paper figure nb01_02_ref: the two reference panels side by side
 fig_ref_calib <- function() {
   (fig_between_mcse() | fig_between_cov()) +
-    plot_layout(widths = c(6.5, 7))
+    plot_layout(widths = c(3, 2), guides = "collect") &
+    theme(legend.position = "bottom")
 }
 
 ## Cells named in the text of each results section. Not shown for now
@@ -244,9 +288,12 @@ fig_bf_calib <- function() {
                     bias = c("gcse_n_group", "sleep_group", "roaches",
                              "phase2a", "pupil_sigma_group"),
                     rmse = c("gcse_n_group", "sleep_group", "roaches")),
-                  label_nudge = list(roaches = c(0.5, -0.5)),
-                  bold_keys = c("gcse_n_group", "sleep_group",
-                                "pupil_sigma_group", "pupil_group"))
+                  label_nudge = list(
+                    sd   = list(roaches = c(0.5, -0.5)),
+                    bias = list(roaches = c(0.5, -0.5)),
+                    rmse = list(roaches = c(0.5, -0.5),
+                                gcse_n_group = c(-1.1, 0.45))
+                  ))
 }
 
 ## notebook chunk: fig-bf-asym
@@ -286,8 +333,7 @@ fig_bf_asym <- function() {
                   interval = factor(interval, levels = c("symmetric", "asymmetric")))
   coverage_plot_split(covl, dodge = 0,
                       align_int = TRUE, legend_bottom = TRUE,
-                      open_sym = TRUE,
-                      bold_cells = c("pupil_group", "roaches_p"))
+                      open_sym = TRUE)
 }
 
 ## notebook chunk: fig-psis-calib
@@ -304,8 +350,7 @@ fig_psis_calib <- function() {
                     rmse = c("sleep_t", "student_r2d2", "roaches_nb", "Mtbh")),
                   label_nudge = list(
                     sd   = list(pupil_group = c(-1.2, 0.8)),
-                    bias = list(roaches     = c(-1.2, 0))),
-                  bold_keys = "pupil_group")
+                    bias = list(roaches     = c(-1.2, 0))))
 }
 
 ## notebook chunk: fig-mcse-ij
@@ -331,14 +376,14 @@ fig_mcse_ij <- function() {
   tcol <- c("covariance-aware (IJ)" = unname(b[1]),
             RSS                     = unname(b[2]))
   shp  <- c("covariance-aware (IJ)" = 16, RSS = 1)
-  th <- theme_minimal(base_size = 11) +
+  th <- fig_theme() +
     theme(panel.grid.minor = element_blank(), legend.position = "bottom")
   p1 <- ggplot(long, aes(ratio, yd, colour = type, shape = type)) +
     geom_vline(xintercept = 1, linetype = 2, colour = "grey50") +
     geom_point(size = 2.6) +
     scale_colour_manual(values = tcol, name = NULL) +
     scale_shape_manual(values = shp, name = NULL) +
-    scale_y_continuous(breaks = seq_along(lev), labels = lev,
+    scale_y_continuous(breaks = seq_along(lev), labels = cell_lab(lev),
                        expand = expansion(add = 0.6)) +
     labs(x = "MCSE / realized cross-run SD", y = NULL) + th
   p2 <- ggplot(long, aes(coverage, yd, colour = type, shape = type)) +
@@ -374,25 +419,23 @@ fig_psismm_pairs <- function() {
     dplyr::left_join(cell_meta[, c("cell", "label")], by = "cell") |>
     dplyr::mutate(
       label = dplyr::coalesce(label, sub("(_data-|-).*$", "", cell)),
-      lab = sprintf("%s (%d\u2192%d%%)", label, tr_p, tr_m),
+      ## integrated cells: the block header replaces the "(int-..)" suffix
+      lab = sprintf("%s (%d\u2192%d%%)", sub(" \\(int[^)]*\\)$", "", label),
+                    tr_p, tr_m),
+      block = factor(ifelse(is_int, "integrated cells", "base cells"),
+                     c("base cells", "integrated cells")),
       trust = trust_factor(tr_m),
       ## plain PSIS keeps its own trust colour, so each pair shows the
       ## trust change (the escalation's point) as well as the error change
       trust_p = trust_factor(tr_p))
   a <- a[order(-a$is_int, a$rmse_p), ]
   a$y <- seq_len(nrow(a))
-  ## y labels; these cells are set in bold with plotmath
-  bold_cells <- c("phase2a", "roaches_p", "Mth", "lsat")
-  ylabs <- as.expression(lapply(seq_len(nrow(a)), function(i)
-    if (a$label[i] %in% bold_cells) bquote(bold(.(a$lab[i]))) else a$lab[i]))
-  n_int <- sum(a$is_int)
+  ylabs <- cell_lab(a$lab)
   panel <- function(xp, xm, xlab, floor = NULL) {
     d <- a
     d$xp <- d[[xp]]; d$xm <- d[[xm]]
     if (!is.null(floor)) { d$xp <- pmax(d$xp, floor); d$xm <- pmax(d$xm, floor) }
     ggplot(d, aes(y = y)) +
-      geom_hline(yintercept = n_int + 0.5, colour = "grey55",
-                 linetype = 3, linewidth = 0.5) +
       geom_segment(aes(x = xp, xend = xm, yend = y), colour = "grey75",
                    linewidth = 0.35) +
       geom_point(aes(x = xp, colour = trust_p), shape = 1, size = 2,
@@ -402,11 +445,15 @@ fig_psismm_pairs <- function() {
       scale_colour_manual(values = TRUST_COLS, drop = FALSE, name = NULL) +
       scale_y_continuous(breaks = a$y, labels = ylabs,
                          expand = expansion(add = 0.6)) +
+      facet_wrap(~block, ncol = 1, scales = "free_y", space = "free_y") +
       labs(x = xlab, y = NULL) +
-      theme_minimal(base_size = 10.5) +
-      theme(panel.grid.minor = element_blank(), legend.position = "bottom")
+      fig_theme() +
+      theme(panel.grid.minor = element_blank(), legend.position = "bottom",
+            strip.text = element_text(size = rel(1), face = "bold", hjust = 0))
   }
-  strip_y <- theme(axis.text.y = element_blank())
+  ## the block headers show in the first panel only
+  strip_y <- theme(axis.text.y = element_blank(),
+                   strip.text = element_text(colour = NA))
   (panel("sd_p", "sd_m", "cross-run sd (nat)") |
    (panel("bias_p", "bias_m", "|bias| (nat)", floor = 0.01) + strip_y) |
    (panel("rmse_p", "rmse_m", "rmse (nat)") + strip_y)) +
@@ -439,10 +486,9 @@ fig_mixis_calib <- function()
                                    rmse = c("phase2a", "sleep")),
                 label_nudge = list(
                   sd   = list(sleep   = c( 1.0, -0.8)),
-                  bias = list(phase2a = c(-0.8, -0.6)),
+                  bias = list(phase2a = c(-1.3, -0.6)),
                   rmse = list(sleep   = c( 1.0, -0.8),
-                              phase2a = c( 0.6, -0.9))),
-                bold_keys = "pupil_group")
+                              phase2a = c( 0.6, -0.9))))
 
 ## notebook chunk: fig-mixis-bal-calib
 ## Same layout as fig_mixis_calib(): balanced MixIS in front, standard MixIS
@@ -488,27 +534,22 @@ fig_mixis_bal_pairs <- function() {
       tr_b = round(100 * n_ok / n),
       name = ifelse(is_int & !grepl("\\(int", label),
                     paste0(label, " (int)"), label),
-      lab = sprintf("%s (%d\u2192%d%%)", name, tr_s, tr_b),
+      ## integrated cells: the block header replaces the "(int-..)" suffix
+      lab = sprintf("%s (%d\u2192%d%%)", sub(" \\(int[^)]*\\)$", "", name),
+                    tr_s, tr_b),
+      block = factor(ifelse(is_int, "integrated cells", "base cells"),
+                     c("base cells", "integrated cells")),
       cal_s = rp_b / rmse_b, cal_m = rmse_pred / tot_rmse,
       ab_s = pmax(abs(bias_b), 0.01), ab_m = pmax(abs(tot_bias), 0.01))
   a <- a[order(a$is_int, -log(a$rmse_b / a$tot_rmse)), ]
   a$y <- rev(seq_len(nrow(a)))
-  n_int <- sum(a$is_int)
-  ## y labels; the rows named in the text are set in bold (matched on the
-  ## full row name, so "pupil_group" is the base cell only)
-  bold_cells <- c("verbagg_group", "pupil_group", "pupil_sigma_group",
-                  "phase2a", "roaches_p", "sleep", "sleep_group",
-                  "bangladesh_group", "pupil_group (int-an)", "roaches")
-  ylabs <- as.expression(lapply(seq_len(nrow(a)), function(i)
-    if (a$name[i] %in% bold_cells) bquote(bold(.(a$lab[i]))) else a$lab[i]))
+  ylabs <- cell_lab(a$lab)
   meth <- c("standard MixIS", "balanced MixIS")
   panel <- function(xs, xm, xlab) {
     d <- a; d$xs <- d[[xs]]; d$xm <- d[[xm]]
     ggplot(d, aes(y = y)) +
       geom_vline(xintercept = 1, colour = "grey50", linetype = 2,
                  linewidth = 0.4) +
-      geom_hline(yintercept = n_int + 0.5, colour = "grey55", linetype = 3,
-                 linewidth = 0.5) +
       geom_segment(aes(x = xs, xend = xm, yend = y), colour = "grey70",
                    linewidth = 0.4) +
       geom_point(aes(x = xs, colour = trust_std,
@@ -524,12 +565,16 @@ fig_mixis_bal_pairs <- function() {
                                   override.aes = list(colour = "grey30"))) +
       scale_y_continuous(breaks = a$y, labels = ylabs,
                          expand = expansion(add = 0.6)) +
+      facet_wrap(~block, ncol = 1, scales = "free_y", space = "free_y") +
       labs(x = xlab, y = NULL) +
-      theme_minimal(base_size = 10.5) +
+      fig_theme() +
       theme(panel.grid.minor = element_blank(),
-            panel.grid.major.y = element_line(colour = "grey93"))
+            panel.grid.major.y = element_line(colour = "grey93"),
+            strip.text = element_text(size = rel(1), face = "bold", hjust = 0))
   }
-  strip_y <- theme(axis.text.y = element_blank())
+  ## the block headers show in the first panel only
+  strip_y <- theme(axis.text.y = element_blank(),
+                   strip.text = element_text(colour = NA))
   (panel("ab_s", "ab_m", "|realized bias| (nat)") |
    (panel("rmse_b", "tot_rmse", "realized RMSE (nat)") + strip_y) |
    (panel("cal_s", "cal_m", "predicted / realized RMSE") + strip_y)) +
@@ -596,9 +641,9 @@ fig_bf_bounds <- function() {
                        breaks = c("physical/soft", "hybrid"), name = NULL) +
     scale_colour_manual(values = scol, name = NULL) +
     scale_x_log10() +
-    scale_y_continuous(breaks = d$y, labels = d$label,
+    scale_y_continuous(breaks = d$y, labels = cell_lab(d$label),
                        expand = expansion(add = 0.6)) +
     labs(x = "predicted / realized cell-total RMSE", y = NULL) +
-    theme_minimal(base_size = 12) +
+    fig_theme() +
     theme(legend.position = "bottom", panel.grid.minor = element_blank())
 }
