@@ -923,7 +923,7 @@ then its self-diagnostic in the scheme of @sec-framework-diag.
 
 ### CV bridge {#sec-reference-bridge}
 
-brute-force uses the draws from the leave-fold-out posterior and ignores
+Brute-force uses the draws from the leave-fold-out posterior and ignores
 the draws from the full-data posterior, although both are available.
 @sec-background-bridge described how bridge sampling with normal
 proposals can estimate the normalizing constants of
