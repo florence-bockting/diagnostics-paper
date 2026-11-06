@@ -687,7 +687,7 @@ with the truncGPD MCSE.
 At $\hat{k} > 1$, both $\tau_S$ and the full-data maximum grow with $S$,
 and with them the bias predictor, although the bias itself shrinks; the
 predictor then holds only for the $S$ at which it is computed.
-brute-force needs no additional reliability check, because the truncGPD MCSE already
+Brute-force needs no additional reliability check, because the truncGPD MCSE already
 accounts for a heavy tail.
 
 ```{=latex}
