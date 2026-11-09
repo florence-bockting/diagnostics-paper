@@ -1344,7 +1344,7 @@ the symmetric 95% interval contains the error and the color gives the trusted %.
 #|   the symmetric 95% interval contains the error, with Wilson intervals;
 #|   dashed line: 0.95; trusted % after each cell name.
 #| fig-width: 13.5
-#| fig-height: 5.2
+#| fig-height: 7
 #| out-width: 100%
 fig_ref_calib()
 ```
@@ -1631,7 +1631,7 @@ finite variance.
 #|   each colored by the trusted % of its method; trusted % before and after in
 #|   parentheses.
 #| fig-width: 11
-#| fig-height: 5.2
+#| fig-height: 7.5
 #| out-width: 100%
 fig_psismm_pairs()
 ```
@@ -1769,7 +1769,7 @@ parameters).
 #|   right: predicted / realized RMSE; dashed line: 1. Base cells above the
 #|   dotted line, integrated cells below.
 #| fig-width: 12
-#| fig-height: 7.5
+#| fig-height: 12
 #| out-width: 100%
 fig_mixis_bal_pairs()
 ```
@@ -2098,7 +2098,15 @@ loobench.]
 \appendix
 ```
 
-## Notation and abbreviations {#sec-notation}
+## Appendix {.unnumbered}
+
+```{=latex}
+% the appendices are subsections A, B, ... of the unnumbered "Appendix"
+\setcounter{subsection}{0}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+```
+
+### Notation and abbreviations {#sec-notation}
 
 | Symbol or term | Meaning | Defined in |
 |:------------------|:------------------------------------------|:------------|
@@ -2138,7 +2146,7 @@ loobench.]
 | cross-density gap $g_i$; MM-mean; $\tilde{\theta}^{\mathrm{f}}_s$, $\tilde{\lambda}_i$ | overlap measure of the CV bridge; shift of the full-data draws; shifted draws and the estimate computed with them | @sec-methods-new |
 | $\mathrm{ESS}(u)$ | ESS of the common weights of MixIS | @sec-diag-mixis |
 | $\alpha_i$; $\pi_i$; $m_\alpha$ | balancing weights; mixture share of fold $i$; balanced mixture sum | @sec-methods-new |
-| $L$, $J$ | points and randomizations of the importance sampling correction of the Laplace approximation | @sec-cells |
+| $L$, $J$ | points and randomizations of the importance sampling correction of the Laplace approximation | Appendix [-@sec-cells] |
 | cell; base cell, integrated cell | one model and data set; the model with $b_g$ sampled, and with $b_g$ integrated out | @sec-testbed-cells |
 | $\mathrm{err}_r$; $\mathrm{elpd}_{\mathrm{ref}}$ | error of run $r$; reference value (mean of 100 reference runs) | @sec-testbed-cells |
 | realized bias, SD, RMSE; coverage; trusted % | over 100 runs against the reference; share of runs with $\mathrm{err}_r$ inside an interval; share of trusted runs | @sec-testbed-cells |
@@ -2146,7 +2154,7 @@ loobench.]
 : Notation and abbreviations, with the section where each is defined.
 {#tbl-notation}
 
-## The cells of the experiments {#sec-cells}
+### The cells of the experiments {#sec-cells}
 
 @tbl-cells lists the 37 cells of @sec-experiments, which @sec-testbed-cells
 describes.
@@ -2226,7 +2234,7 @@ The importance sampling correction of the Laplace approximation uses $L = 64$
 points and $J = 2$ randomizations per draw and group, that is, 128 evaluations
 of the integrand plus a few to set the proposal.
 
-## The self-diagnostic of every method {#sec-methods-table}
+### The self-diagnostic of every method {#sec-methods-table}
 
 @tbl-methods collects, for every method of this paper, how it computes
 each part of its self-diagnostic (@sec-framework).
@@ -2246,7 +2254,7 @@ each part of its self-diagnostic (@sec-framework).
 and 0.3 for the bridge MCSE follow earlier work; the others are our choices.
 {#tbl-methods}
 
-## Choice of the upper bound $y_{\max}$ {#sec-ymax}
+### Choice of the upper bound $y_{\max}$ {#sec-ymax}
 
 The truncGPD MCSE of brute-force needs an upper bound $y_{\max}$ on the
 values $p(y_i \mid \theta_s)$ (@sec-diag-bf).
@@ -2297,7 +2305,7 @@ likely.
 fig_bf_bounds()
 ```
 
-## Moment matching for brute-force {#sec-bf-mm}
+### Moment matching for brute-force {#sec-bf-mm}
 
 We apply moment matching to brute-force as defined in
 @sec-framework-mm: only on folds where
@@ -2325,7 +2333,7 @@ force.
 Applied to every fold of roaches and always kept, moment matching changes
 the error from $-0.55$ to $-12.67$ nat.
 
-## Covariance between folds in the total MCSE {#sec-ij-rss}
+### Covariance between folds in the total MCSE {#sec-ij-rss}
 
 All folds of PSIS use the same draws, so their errors are correlated.
 @fig-ij-rss compares two total MCSEs on the seven combinations of a PSIS-based
@@ -2348,5 +2356,6 @@ against 94% with the IJ total (right panel).
 #| fig-width: 8.5
 #| fig-height: 3.4
 #| out-width: 100%
+#| fig-pos: H
 fig_mcse_ij()
 ```

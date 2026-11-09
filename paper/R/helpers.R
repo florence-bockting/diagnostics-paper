@@ -132,11 +132,63 @@ int_link <- function(d, x, y, colour = "grey55", linewidth = 0.3) {
 WRONG_SIGN     <- "bias predictor has the wrong sign"
 WRONG_SIGN_MIN <- 0.1
 
+# ── Figure text size ──
+
+# Base text size of every figure on the page, in pt.  LaTeX scales each
+# figure from `fig-width` to `out-width`, so the base_size in R must be
+# FIG_PT times that scale.  Axis, legend and label text are 0.9 * FIG_PT.
+FIG_PT    <- 8
+TEXTWIDTH <- 6.27  # in: a4paper, margin = 1in (predoc2cvdiag.cls)
+
+# base_size that gives FIG_PT on the page for the current knitr chunk
+fig_base <- function() {
+  # outside a render, knitr still reports fig.width = 7: use the width
+  # that preview_fig() sets instead
+  if (!isTRUE(getOption("knitr.in.progress")))
+    return(FIG_PT * getOption("fig_preview_width", TEXTWIDTH) / TEXTWIDTH)
+  w   <- knitr::opts_current$get("fig.width")
+  out <- knitr::opts_current$get("out.width")
+  if (is.null(w)) return(FIG_PT)
+  frac <- 1
+  if (!is.null(out)) {
+    n <- suppressWarnings(as.numeric(sub("^([0-9.]*).*$", "\\1", out)))
+    if (grepl("%", out)) frac <- n / 100
+    else if (grepl("linewidth|textwidth", out) && !is.na(n)) frac <- n
+  }
+  FIG_PT * w / (TEXTWIDTH * frac)
+}
+
+# Save a figure as it appears in the paper, without a render. `width` and
+# `height` are fig-width and fig-height of its chunk in main.qmd; `out` is
+# out-width as a fraction.  Example: preview_fig(fig_mixis_calib, 13, 9)
+preview_fig <- function(fig, width, height, out = 1,
+                        file = "preview.pdf") {
+  old <- options(fig_preview_width = width / out)
+  on.exit(options(old))
+  set.seed(1)  # as the setup chunk: same ggrepel placement
+  ggplot2::ggsave(file, fig(), width = width, height = height,
+                  device = grDevices::cairo_pdf)
+  invisible(file)
+}
+
+# geom_text / geom_label size (mm) for 0.9 * FIG_PT on the page
+fig_label_size <- function() 0.9 * fig_base() / ggplot2::.pt
+
+fig_theme <- function(base_size = fig_base())
+  theme_minimal(base_size = base_size) +
+  theme(axis.text   = element_text(size = rel(0.9)),
+        legend.text = element_text(size = rel(0.9)),
+        strip.text  = element_text(size = rel(0.9)),
+        plot.title  = element_text(size = rel(1), face = "bold"))
+
+# Cell name as shown in every figure: "_group" is shortened to "_grp".
+# Apply it only where the name is drawn; the data keep the full names.
+cell_lab <- function(x) gsub("_group", "_grp", x, fixed = TRUE)
+
 calib_theme <- function()
-  theme_minimal(base_size = 11) +
+  fig_theme() +
   theme(legend.position = "bottom", panel.grid.minor = element_blank(),
-        plot.margin = margin(5, 12, 5, 12),
-        plot.title = element_text(size = 11, face = "bold"))
+        plot.margin = margin(5, 12, 5, 12))
 
 calib_scales <- function(tcol = TRUST_COLS, wrong = TRUE, shapes = TRUE) {
   list(
@@ -206,7 +258,7 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
       v <- if (is.list(pair_nudge)) pair_nudge[[p]][[l]] else pair_nudge
       if (is.null(v)) c(-1, 0.8) else v
     }, numeric(2)))
-    lab <- data.frame(label = m$label, lx = mid(x) * 10^nu[, 1],
+    lab <- data.frame(label = cell_lab(m$label), lx = mid(x) * 10^nu[, 1],
                       ly = mid(y) * 10^nu[, 2])
     seg <- rbind(
       data.frame(lab, px = m[[paste0(x, "_f")]], py = m[[paste0(y, "_f")]],
@@ -217,7 +269,7 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
       geom_segment(data = seg, aes(x = lx, y = ly, xend = px, yend = py),
                    inherit.aes = FALSE, linewidth = 0.3, colour = seg$col),
       geom_label(data = lab, aes(lx, ly, label = label), inherit.aes = FALSE,
-                 size = 2.6, colour = "grey25", fill = "white",
+                 size = fig_label_size(), colour = "grey25", fill = "white",
                  linewidth = 0, label.padding = unit(0.1, "lines")))
   }
   pan <- function(x, y, fill, xl, yl, title, ref = NULL, cells = NULL,
@@ -233,9 +285,9 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
       geom_point(size = 2.4, stroke = 0.8) +
       pair(x, y, p) +
       (if (length(cells)) ggrepel::geom_text_repel(
-        data = d[d$label %in% cells, ], aes(label = label),
+        data = d[d$label %in% cells, ], aes(label = cell_lab(label)),
         nudge_x = nudge(cells, 1, p), nudge_y = nudge(cells, 2, p),
-        colour = "grey25", size = 2.6, max.overlaps = Inf,
+        colour = "grey25", size = fig_label_size(), max.overlaps = Inf,
         segment.size = 0.3, segment.colour = "black", show.legend = FALSE,
         min.segment.length = 0, box.padding = 1, point.padding = 0.2,
         seed = 1)) +
@@ -259,11 +311,11 @@ calib_panels <- function(d, tcol = TRUST_COLS, shapes = TRUE,
 # `arrow_panels()` shows a change per cell: one row per key, an arrow from
 # the "from" point to the "to" point, for realized SD, bias and RMSE. `d`
 # needs key, end ("from" / "to"), kind, trust, sd, bias, rmse; rows are
-# ordered by the RMSE of the "from" point. `what` ends the panel titles.
+# ordered by the RMSE of the "from" point.
 # Arrows stop short of the points (gap in transformed units); pairs too
 # close for an arrow get none. `bg` (optional, same columns) is drawn faint
 # and shifted up by `nudge`, `d` then shifted down by the same amount.
-arrow_panels <- function(d, what, tcol = TRUST_COLS, bg = NULL,
+arrow_panels <- function(d, tcol = TRUST_COLS, bg = NULL,
                          nudge = 0.2, bg_alpha = 0.2, bold_keys = NULL) {
   both <- function(x) x[x$key %in% x$key[x$end == "from"] &
                           x$key %in% x$key[x$end == "to"], ]
@@ -272,7 +324,7 @@ arrow_panels <- function(d, what, tcol = TRUST_COLS, bg = NULL,
   ord <- fr$key[order(fr$rmse)]
   # y labels; the keys in `bold_keys` are set in bold with plotmath
   ylabs <- as.expression(lapply(ord, function(k)
-    if (k %in% bold_keys) bquote(bold(.(k))) else k))
+    if (k %in% bold_keys) bquote(bold(.(cell_lab(k)))) else cell_lab(k)))
   if (!is.null(bg)) bg <- both(bg[bg$key %in% ord, ]) else nudge <- 0
   sc  <- calib_scales(tcol, wrong = FALSE)
   db <- function(v, tf, xs, xl, title, ref, ylab) {
@@ -304,10 +356,10 @@ arrow_panels <- function(d, what, tcol = TRUST_COLS, bg = NULL,
       (if (!is.null(bg)) layers(bg, nudge, bg_alpha)) +
       layers(d, -nudge, 1) +
       xs + scale_y_discrete(limits = ord, labels = ylabs) + sc +
-      labs(x = xl, y = NULL, title = paste0(title, ", ", what)) +
+      labs(x = xl, y = NULL, title = title) +
       calib_theme() +
       theme(panel.grid.major.y = element_blank(),
-            axis.text.y = if (ylab) element_text(size = 10.5) else element_blank())
+            axis.text.y = if (ylab) element_text() else element_blank())
   }
   psl <- scales::pseudo_log_trans(sigma = 0.1, base = 10)
   lg  <- scales::log10_trans()
@@ -330,7 +382,7 @@ int_panels <- function(d, tcol = TRUST_COLS, bg = NULL, bold_keys = NULL) {
     x$end <- ifelse(x$is_int, "to", "from")
     x
   }
-  arrow_panels(prep(d), "base to integrated cell", tcol, bg = prep(bg),
+  arrow_panels(prep(d), tcol, bg = prep(bg),
                bold_keys = bold_keys)
 }
 
@@ -377,14 +429,15 @@ calib_int_fig <- function(d, tcol = TRUST_COLS, label_cells = NULL,
   grDevices::rgb(t(sweep(m, 2, 1 - f, "*") + rep(f, each = 3)))
 }
 
-coverage_plot <- function(covl, point_size = 3, base_size = 12, dodge = 0.22,
+coverage_plot <- function(covl, point_size = 3, base_size = fig_base(), dodge = 0.22,
                           lighten = c(symmetric = 0, asymmetric = 0),
-                          open_sym = FALSE, bold_cells = NULL) {
+                          open_sym = FALSE, bold_cells = NULL,
+                          xlim = c(0, 1)) {
   lev <- levels(covl$ylab)
   # y labels; the cells in `bold_cells` (matched on the name before " (")
   # are set in bold with plotmath
   ylabs <- as.expression(lapply(lev, function(l)
-    if (sub(" \\(.*$", "", trimws(l)) %in% bold_cells) bquote(bold(.(l))) else l))
+    if (sub(" \\(.*$", "", trimws(l)) %in% bold_cells) bquote(bold(.(cell_lab(l)))) else cell_lab(l)))
   covl$ynum   <- as.integer(covl$ylab)
   covl$ydodge <- covl$ynum + ifelse(covl$interval == "asymmetric", dodge, -dodge)
   wci     <- .wilson_ci(round(covl$coverage * covl$n), covl$n)
@@ -399,11 +452,11 @@ coverage_plot <- function(covl, point_size = 3, base_size = 12, dodge = 0.22,
   # symmetric drawn last, so the circle shows on top of the triangle;
   # open_sym: white-filled circle drawn first, below the triangle
   covl <- covl[order(covl$interval != "symmetric", decreasing = !open_sym), ]
-  vbrk <- seq(0, 1, 0.25)
+  vbrk <- seq(xlim[1], xlim[2], length.out = 5)  # vertical grid lines
   ggplot(covl, aes(coverage, ydodge)) +
     geom_segment(data = data.frame(y = which(trimws(lev) != "")),
                  aes(y = y, yend = y),
-                 x = 0, xend = 1, inherit.aes = FALSE,
+                 x = xlim[1], xend = xlim[2], inherit.aes = FALSE,
                  colour = "grey90", linewidth = 0.4) +
     geom_segment(data = expand.grid(x = vbrk), aes(x = x, xend = x),
                  y = 0.4, yend = length(lev) + 0.6, inherit.aes = FALSE,
@@ -420,12 +473,13 @@ coverage_plot <- function(covl, point_size = 3, base_size = 12, dodge = 0.22,
                                   asymmetric = 17), name = NULL) +
     scale_x_continuous("empirical coverage at nominal 95%",
                        breaks = sort(c(vbrk, 0.95)),
+                       labels = scales::label_number(drop0trailing = TRUE),
                        expand = expansion(mult = 0.05),
                        guide = guide_axis(check.overlap = FALSE)) +
     scale_y_continuous(breaks = seq_along(lev), labels = ylabs,
                        limits = c(1, length(lev)),  # blank end rows count too
                        expand = expansion(add = 0.6)) +
-    labs(y = NULL) + theme_minimal(base_size = base_size) +
+    labs(y = NULL) + fig_theme(base_size) +
     theme(panel.grid = element_blank(), plot.margin = margin(6, 14, 6, 6),
           legend.position = "inside", legend.position.inside = c(0.01, 0.01),
           legend.justification = c(0, 0), legend.box = "vertical",
@@ -446,13 +500,13 @@ coverage_plot <- function(covl, point_size = 3, base_size = 12, dodge = 0.22,
   # the lines go first in the layer list, so every object is drawn on top
   behind <- function(p, layers) { p$layers <- c(layers, p$layers); p }
   if (!right) return(p)  # the right panel draws the line into the left one
-  fs   <- base_size * 0.8                    # theme_minimal axis text
+  fs   <- base_size * 0.9                    # fig_theme() axis text
   pad  <- grid::unit(base_size * 0.2 + base_size / 4, "pt")  # margin + tick
-  maxw <- max(grid::stringWidth(left_lev))
+  maxw <- max(grid::stringWidth(cell_lab(left_lev)))
   # x0 ends just inside the left panel edge, right of its points at x <= 1
   layers <- lapply(rows, function(r) annotation_custom(grid::segmentsGrob(
     x0 = grid::unit(0, "npc") - pad - maxw - grid::unit(29, "pt"),
-    x1 = grid::unit(0, "npc") - pad - grid::stringWidth(trimws(lev[r])) -
+    x1 = grid::unit(0, "npc") - pad - grid::stringWidth(cell_lab(trimws(lev[r]))) -
       grid::unit(3, "pt"),
     y0 = grid::unit(0.5, "npc"), y1 = grid::unit(0.5, "npc"),
     gp = grid::gpar(col = col, lty = lty, lwd = lwd * ggplot2::.pt,
@@ -469,7 +523,7 @@ coverage_plot <- function(covl, point_size = 3, base_size = 12, dodge = 0.22,
 # integrated cells), so the row spacing is equal.  The legend sits in the
 # empty part of the right panel's label column, left of its plot area.
 # `extra`: optional data frame (ylab, x, trust) drawn as open circles.
-coverage_plot_split <- function(covl, point_size = 2.4, base_size = 10,
+coverage_plot_split <- function(covl, point_size = 2.4, base_size = fig_base(),
                                 extra = NULL, legend_box = "vertical",
                                 dodge = 0.22,
                                 lighten = c(symmetric = 0, asymmetric = 0),
@@ -507,9 +561,7 @@ coverage_plot_split <- function(covl, point_size = 2.4, base_size = 10,
       coverage_plot(d, point_size = point_size, base_size = base_size,
                     dodge = dodge, lighten = lighten,
                     open_sym = open_sym, bold_cells = bold_cells) + xs) +
-      labs(title = title) +
-      theme(plot.title = element_text(size = base_size, face = "bold"),
-            axis.title.x = element_text(size = base_size * 0.9))
+      labs(title = title)
     if (length(link_rows)) p <- .link_rows(p, link_rows, lev, base_size,
                                            right = identical(lev, int_lev),
                                            left_lev = base_lev)
@@ -544,7 +596,6 @@ coverage_plot_split <- function(covl, point_size = 2.4, base_size = 10,
             legend.box = legend_box,
             legend.box.just = if (legend_box == "horizontal") "top" else "left",
             legend.key.size = unit(base_size * 0.9, "pt"),
-            legend.text = element_text(size = base_size * 0.85),
             legend.spacing.y = unit(2, "pt"),
             legend.margin = margin(0, 0, 0, 0))
   }
