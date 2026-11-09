@@ -1,0 +1,44 @@
+% JMLR-like citations and reference list with biblatex authoryear.
+% Loaded at the end of predoc2_header.tex; remove the \input line there
+% to get the default biblatex look back.
+
+% ── Citations: "(Vehtari et al., 2017)" ──
+% overrides maxcitenames=3 of predoc2_header.tex; extra names are
+% added only when two works of the same year would get the same label
+\ExecuteBibliographyOptions{maxcitenames=2,uniquelist=minyear}
+\renewcommand*{\nameyeardelim}{\addcomma\space}
+
+% ── Names: given name first for all authors ──
+\DeclareNameAlias{sortname}{given-family}
+\DeclareNameAlias{default}{given-family}
+
+% ── Titles without quotes; journal, book and proceedings titles stay italic ──
+\DeclareFieldFormat[article,inbook,incollection,inproceedings,thesis,unpublished,misc,online,manual,report]{title}{#1}
+
+% ── "Journal, 27(5):1413--1432"; article numbers as "Journal, 31:16" ──
+\renewbibmacro*{journal+issuetitle}{%
+  \usebibmacro{journal}%
+  \setunit*{\addcomma\space}%
+  \printfield{volume}%
+  \iffieldundef{number}{}{\printtext[parens]{\printfield{number}}}%
+  \iffieldundef{eid}{}{\printtext{\addcolon}\printfield{eid}}%
+  \newunit}
+\renewcommand*{\bibpagespunct}{%
+  \ifentrytype{article}{\addcolon}{\addcomma\space}}
+\DeclareFieldFormat{pages}{\ifentrytype{article}{#1}{pages~#1}}
+
+% ── Year at the end of the entry, before doi and url ──
+\renewbibmacro*{date+extradate}{}
+\renewbibmacro*{doi+eprint+url}{%
+  \setunit{\addcomma\space}%
+  \printlabeldateextra
+  \newunit\newblock
+  \iftoggle{bbx:doi}{\printfield{doi}}{}%
+  \newunit\newblock
+  \iftoggle{bbx:eprint}{\usebibmacro{eprint}}{}%
+  \newunit\newblock
+  \iftoggle{bbx:url}{\usebibmacro{url+urldate}}{}}
+\renewbibmacro*{url+urldate}{\printfield{url}}
+
+% ── JMLR does not show ISSNs ──
+\AtEveryBibitem{\clearfield{issn}}
