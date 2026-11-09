@@ -1,32 +1,30 @@
-% PLACEHOLDER bibliography so that the draft renders.
-% TODO: replace with the project .bib in GitHub/wip and check every key.
-% Entries marked "TODO verify" have uncertain titles, years or venues.
-% Details of Silva & Zanella, Riha, Micaletto and the entries below
-% the line are taken from the notebook's reference list (round 23).
+% Bibliography of the paper.
+% Entries and keys are copies of ~/proj/wip/casestudies/casestudies.bib
+% (the cv_diagnostics notebook); change an entry there first.
 
 @book{BDA3,
-  author    = {Gelman, Andrew and Carlin, John B. and Stern, Hal S. and
-               Dunson, David B. and Vehtari, Aki and Rubin, Donald B.},
-  title     = {{B}ayesian Data Analysis},
-  edition   = {Third},
-  publisher = {Chapman and Hall/CRC},
-  year      = {2013}
+  title     = {Bayesian Data Analysis},
+  author    = {Gelman, Andrew and Carlin, John B and Stern, Hal S and Dunson, David B and Vehtari, Aki and Rubin, Donald B},
+  edition   = {Third edition},
+  year      = {2013},
+  publisher = {CRC Press}
 }
 
-@article{vehtari_practical_2017,
+@article{Vehtari+etal:PSIS-LOO:2017,
+  title   = {Practical {Bayesian} model evaluation using leave-one-out cross-validation and {WAIC}},
   author  = {Vehtari, Aki and Gelman, Andrew and Gabry, Jonah},
-  title   = {Practical {B}ayesian model evaluation using leave-one-out
-             cross-validation and {WAIC}},
   journal = {Statistics and Computing},
-  year    = {2017},
   volume  = {27},
-  pages   = {1413--1432}
+  number  = {5},
+  pages   = {1413--1432},
+  year    = {2017},
+  doi     = {10.1007/s11222-016-9696-4},
+  url     = {https://arxiv.org/abs/1507.04544}
 }
 
-@article{vehtari_pareto_2024,
-  author  = {Vehtari, Aki and Simpson, Daniel and Gelman, Andrew and
-             Yao, Yuling and Gabry, Jonah},
+@article{Vehtari+etal:PSIS:2024,
   title   = {Pareto smoothed importance sampling},
+  author  = {Vehtari, Aki and Simpson, Daniel and Gelman, Andrew and Yao, Yuling and Gabry, Jonah},
   journal = {Journal of Machine Learning Research},
   year    = {2024},
   volume  = {25},
@@ -34,22 +32,19 @@
   pages   = {1--58}
 }
 
-@article{vehtari_bayesian_2016,
-  author  = {Vehtari, Aki and Mononen, Tommi and Tolvanen, Ville and
-             Sivula, Tuomas and Winther, Ole},
-  title   = {{B}ayesian leave-one-out cross-validation approximations for
-             {G}aussian latent variable models},
+@article{Vehtari+etal:2016:LOO_for_GLVM,
+  title   = {Bayesian leave-one-out cross-validation approximations for {Gaussian} latent variable models},
+  author  = {Vehtari, Aki and Mononen, Tommi and Tolvanen, Ville and Sivula, Tuomas and Winther, Ole},
   journal = {Journal of Machine Learning Research},
-  year    = {2016},
   volume  = {17},
   number  = {103},
-  pages   = {1--38}
+  pages   = {1--38},
+  year    = {2016}
 }
 
-@article{vehtari_bayesian_2002,
+@article{Vehtari-Lampinen:2002,
   author  = {Vehtari, Aki and Lampinen, Jouko},
-  title   = {{B}ayesian model assessment and comparison using
-             cross-validation predictive densities},
+  title   = {Bayesian model assessment and comparison using cross-validation predictive densities},
   journal = {Neural Computation},
   year    = {2002},
   volume  = {14},
@@ -57,249 +52,235 @@
   pages   = {2439--2468}
 }
 
-@article{paananen_implicitly_2021,
-  author  = {Paananen, Topi and Piironen, Juho and B{\"u}rkner,
-             Paul-Christian and Vehtari, Aki},
+@article{Paananen+etal:2021:implicit,
+  author  = {Topi Paananen and Juho Piironen and Paul-Christian B{\"u}rkner and Aki Vehtari},
   title   = {Implicitly adaptive importance sampling},
   journal = {Statistics and Computing},
-  year    = {2021},
   volume  = {31},
-  pages   = {16}
+  eid     = {16},
+  year    = {2021}
 }
 
-@article{merkle_bayesian_2019,
-  author  = {Merkle, Edgar C. and Furr, Daniel and Rabe-Hesketh, Sophia},
-  title   = {{B}ayesian comparison of latent variable models: Conditional
-             versus marginal likelihoods},
-  journal = {Psychometrika},
-  year    = {2019},
+@article{Merkle+Furr+Rabe-Hesketh:2019,
+  title   = {Bayesian Comparison of Latent Variable Models: Conditional Versus Marginal Likelihoods},
   volume  = {84},
+  number  = {3},
+  journal = {Psychometrika},
+  author  = {Merkle, Edgar C. and Furr, Daniel and Rabe-Hesketh, Sophia},
+  year    = {2019},
   pages   = {802--829}
 }
 
-@article{meng_simulating_1996,
+@article{Meng+Wong:1996,
   author  = {Meng, Xiao-Li and Wong, Wing Hung},
-  title   = {Simulating ratios of normalizing constants via a simple
-             identity: A theoretical exploration},
+  title   = {Simulating ratios of normalizing constants via a simple identity: A theoretical exploration},
   journal = {Statistica Sinica},
-  year    = {1996},
   volume  = {6},
-  pages   = {831--860}
+  number  = {4},
+  pages   = {831--860},
+  year    = {1996}
 }
 
-@article{gronau_tutorial_2017,
-  author  = {Gronau, Quentin F. and Sarafoglou, Alexandra and Matzke, Dora
-             and Ly, Alexander and Boehm, Udo and Marsman, Maarten and
-             Leslie, David S. and Forster, Jonathan J. and Wagenmakers,
-             Eric-Jan and Steingroever, Helen},
+@article{Gronau+etal:2017,
+  author  = {Gronau, Quentin F. and Sarafoglou, Alexandra and Matzke, Dora and Ly, Alexander and Boehm, Udo and Marsman, Maarten and Leslie, David S. and Forster, Jonathan J. and Wagenmakers, Eric-Jan and Steingroever, Helen},
   title   = {A tutorial on bridge sampling},
   journal = {Journal of Mathematical Psychology},
-  year    = {2017},
   volume  = {81},
-  pages   = {80--97}
+  pages   = {80--97},
+  year    = {2017},
+  doi     = {10.1016/j.jmp.2017.09.005}
 }
 
-@article{silva_robust_2023,
-  author  = {Silva, Luca Alessandro and Zanella, Giacomo},
-  title   = {Robust leave-one-out cross-validation for high-dimensional
-             {B}ayesian models},
+@article{Silva+Zanella:2024:robustloo,
+  author  = {Silva, Luca and Zanella, Giacomo},
+  title   = {Robust Leave-One-Out Cross-Validation for High-Dimensional {Bayesian} Models},
   journal = {Journal of the American Statistical Association},
-  year    = {2024},
   volume  = {119},
   number  = {547},
   pages   = {2369--2381},
-  note    = {Key kept for now; year is 2024 (JASA), read as arXiv v2 2023}
+  year    = {2024},
+  doi     = {10.1080/01621459.2023.2257893}
 }
 
-@article{cooper_bayesian_2024,
-  author  = {Cooper, Alex and Vehtari, Aki and Forbes, Catherine and
-             Simpson, Dan and Kennedy, Lauren},
-  title   = {{B}ayesian cross-validation by parallel {M}arkov chain
-             {M}onte {C}arlo},
+@article{Cooper-Vehtari-Forbes-etal:2024,
+  author  = {Cooper, Alex and Vehtari, Aki and Forbes, Catherine and Simpson, Dan and Kennedy, Lauren},
+  title   = {Bayesian cross-validation by parallel {Markov} chain {Monte} {Carlo}},
   journal = {Statistics and Computing},
   year    = {2024},
-  note    = {TODO verify venue, volume, pages}
+  volume  = {34},
+  number  = {4},
+  eid     = {119}
 }
 
-@article{cooper_crossvalidatory_2024,
-  author  = {Cooper, Alex and Simpson, Dan and Kennedy, Lauren and Forbes,
-             Catherine and Vehtari, Aki},
-  title   = {Cross-validatory model selection for {B}ayesian
-             autoregressions with exogenous regressors},
+@article{Cooper-Simpson-Kennedy-etal:2025,
+  author  = {Cooper, Alex and Simpson, Dan and Kennedy, Lauren and Forbes, Catherine and Vehtari, Aki},
+  title   = {Cross-validatory model selection for {Bayesian} autoregressions with exogenous regressors},
   journal = {Bayesian Analysis},
-  year    = {2024},
-  note    = {TODO verify}
+  year    = {2025},
+  volume  = {20},
+  number  = {2},
+  pages   = {573--597}
 }
 
-@misc{riha_approximating_2026,
-  author  = {Riha, Anna Elisabeth and Jedhoff, Svenja and B{\"u}rkner,
-             Paul-Christian and Vehtari, Aki},
-  title   = {Approximating {B}ayesian leave-one-group-out
-             cross-validation},
+@article{Riha-Jedhoff-Buerkner-Vehtari:2026,
+  title   = {Approximating Bayesian leave-one-group-out cross-validation},
+  author  = {Riha, Anna Elisabeth and Jedhoff, Svenja and B{\"u}rkner, Paul-Christian and Vehtari, Aki},
+  journal = {arXiv preprint arXiv:2609.05713},
+  year    = {2026}
+}
+
+@article{Bindoff:2026,
+  author  = {Aidan D Bindoff},
+  title   = {Partial pooling predicts cross-validation reliability: a closed-form triage and {Rao-Blackwellised} cure for hierarchical {LOO}},
   year    = {2026},
-  howpublished = {arXiv:2609.05713}
+  journal = {arXiv preprint arXiv:2607.18836},
+  doi     = {10.48550/arXiv.2607.18836}
 }
 
-@misc{bindoff_partial_2026,
-  author  = {Bindoff, Aidan D.},
-  title   = {Partial pooling predicts cross-validation reliability: A
-             closed-form triage and {R}ao-{B}lackwellised cure for
-             hierarchical {LOO}},
-  year    = {2026},
-  note    = {arXiv:2607.18836}
-}
-
-@misc{micaletto_bridge_2026,
+@article{Micaletto+Vehtari:2025,
   author  = {Micaletto, Giorgio and Vehtari, Aki},
-  title   = {Bridge sampling diagnostics},
+  title   = {Bridge Sampling Diagnostics},
+  journal = {arXiv preprint arXiv:2508.14487v3},
   year    = {2026},
-  howpublished = {arXiv:2508.14487v3},
-  note    = {Notebook cites v1 (2025); the 0.3 threshold is in v3}
+  doi     = {10.48550/arXiv.2508.14487}
+}
+
+@article{Sivula-Magnusson-Vehtari:2025,
+  author  = {Sivula, T. and Magnusson, M. and Matamoros, A. A. and Vehtari, A.},
+  title   = {Uncertainty in Bayesian leave-one-out cross-validation based model comparison},
+  journal = {Bayesian Analysis},
+  year    = {2025},
+  doi     = {10.1214/25-BA1569}
 }
 
 % ---- cited via the notebook or a paper read in full (status C) ----
 
-@inproceedings{giordano_swiss_2019,
-  author    = {Giordano, Ryan and Stephenson, William and Liu, Runjing and
-               Jordan, Michael I. and Broderick, Tamara},
-  title     = {A {S}wiss army infinitesimal jackknife},
-  booktitle = {Proceedings of the 22nd International Conference on
-               Artificial Intelligence and Statistics},
+@inproceedings{Giordano-Stephenson-Liu-etal:2019,
+  author    = {Giordano, Ryan and Stephenson, William and Liu, Runjing and Jordan, Michael I. and Broderick, Tamara},
+  title     = {A {Swiss} army infinitesimal jackknife},
+  booktitle = {Proceedings of the 22nd International Conference on Artificial Intelligence and Statistics (AISTATS)},
+  volume    = {89},
   pages     = {1139--1147},
-  year      = {2019}
+  year      = {2019},
+  publisher = {PMLR}
 }
 
-@misc{sivula_uncertainty_2022,
-  author = {Sivula, Tuomas and Magnusson, M{\aa}ns and Matamoros,
-            Asael Alonzo and Vehtari, Aki},
-  title  = {Uncertainty in {B}ayesian leave-one-out cross-validation based
-            model comparison},
-  year   = {2022},
-  howpublished = {arXiv:2008.10296}
-}
-
-@article{hoffman_nouturn_2014,
-  author  = {Hoffman, Matthew D. and Gelman, Andrew},
-  title   = {The {N}o-{U}-{T}urn sampler: Adaptively setting path lengths
-             in {H}amiltonian {M}onte {C}arlo},
+@article{Hoffman+Gelman:2014:nuts,
+  author  = {Hoffman, Matthew D and Gelman, Andrew},
+  title   = {The no-{U}-turn sampler: Adaptively setting path lengths in {Hamiltonian Monte Carlo}},
   journal = {Journal of Machine Learning Research},
   year    = {2014},
   volume  = {15},
   pages   = {1593--1623}
 }
 
-@manual{stan_2026,
+@misc{StanTeam:2026,
   author = {{Stan Development Team}},
+  year   = {2026},
   title  = {Stan User's Guide and Reference Manual},
-  year   = {2026}
+  note   = {\url{https://mc-stan.org/}}
 }
 
-@article{zhang_pathfinder_2022,
-  author  = {Zhang, Lu and Carpenter, Bob and Gelman, Andrew and
-             Vehtari, Aki},
-  title   = {Pathfinder: Parallel quasi-{N}ewton variational inference},
+@article{Zhang+etal:2022:pathfinder,
+  title   = {Pathfinder: Parallel quasi-Newton variational inference},
+  author  = {Lu Zhang and Bob Carpenter and Andrew Gelman and Aki Vehtari},
   journal = {Journal of Machine Learning Research},
-  year    = {2022},
   volume  = {23},
-  number  = {306}
+  number  = {306},
+  year    = {2022}
 }
 
-@misc{vehtari_loo_2022,
-  author = {Vehtari, Aki and Gabry, Jonah and Magnusson, M{\aa}ns and
-            Yao, Yuling and Gelman, Andrew},
-  title  = {loo: Efficient leave-one-out cross-validation and {WAIC} for
-            {B}ayesian models},
-  year   = {2022},
-  howpublished = {R package, https://mc-stan.org/loo}
+@misc{Vehtari+etal:2026:loo,
+  title  = {loo: Efficient leave-one-out cross-validation and WAIC for Bayesian models},
+  author = {Aki Vehtari and Jonah Gabry and Måns Magnusson and Yuling Yao and Paul-Christian Bürkner and Topi Paananen and Andrew Gelman},
+  year   = {2026},
+  note   = {R package version 2.10.1.9000},
+  url    = {https://mc-stan.org/loo/}
 }
 
-@article{vehtari_rank_2021,
-  author  = {Vehtari, Aki and Gelman, Andrew and Simpson, Daniel and
-             Carpenter, Bob and B{\"u}rkner, Paul-Christian},
-  title   = {Rank-normalization, folding, and localization: An improved
-             $\widehat{R}$ for assessing convergence of {MCMC} (with
-             discussion)},
-  journal = {Bayesian Analysis},
+@article{Vehtari-Gelman-Simpson-etal:2021,
+  author  = {Vehtari, Aki and Gelman, Andrew and Simpson, Daniel and Carpenter, Bob and Bürkner, Paul-Christian},
   year    = {2021},
+  title   = {Rank-normalization, folding, and localization: An improved $\widehat{R}$ for assessing convergence of {MCMC} (with discussion)},
+  journal = {Bayesian Analysis},
   volume  = {16},
   number  = {2},
   pages   = {667--718}
 }
 
-@article{geweke_bayesian_1989,
+@article{Geweke:1989,
   author  = {Geweke, John},
-  title   = {{B}ayesian inference in econometric models using {M}onte
-             {C}arlo integration},
+  title   = {Bayesian inference in econometric models using {Monte} {Carlo} integration},
   journal = {Econometrica},
-  year    = {1989},
   volume  = {57},
   number  = {6},
-  pages   = {1317--1339}
+  pages   = {1317--1339},
+  year    = {1989}
 }
 
-@incollection{lecuyer_randomized_2018,
+@incollection{LEcuyer:2018:rqmc,
   author    = {L'Ecuyer, Pierre},
-  title     = {Randomized quasi-{M}onte {C}arlo: An introduction for
-               practitioners},
+  title     = {Randomized quasi-{Monte} {Carlo}: an introduction for practitioners},
   booktitle = {Monte Carlo and Quasi-Monte Carlo Methods: MCQMC 2016},
   editor    = {Owen, Art B. and Glynn, Peter W.},
-  pages     = {29--52},
   publisher = {Springer},
+  pages     = {29--52},
   year      = {2018}
 }
 
-@misc{owen_randomized_2026,
-  author = {Owen, Art B.},
-  title  = {Randomized quasi-{M}onte {C}arlo integration},
-  year   = {2026},
-  howpublished = {arXiv:2608.17143}
+@article{Owen:2026:rqmc,
+  author  = {Owen, Art B.},
+  title   = {Randomized quasi-{Monte} {Carlo} integration},
+  year    = {2026},
+  journal = {arXiv preprint arXiv:2608.17143},
+  doi     = {10.48550/arXiv.2608.17143}
 }
 
-@article{burkner_brms_2017,
-  author  = {B{\"u}rkner, Paul-Christian},
-  title   = {{brms}: An {R} package for {B}ayesian multilevel models using
-             {S}tan},
-  journal = {Journal of Statistical Software},
-  year    = {2017},
-  volume  = {80},
-  number  = {1},
-  pages   = {1--28},
-  doi     = {10.18637/jss.v080.i01}
+@article{Buerkner:2017:brms,
+  title    = {{brms}: An {R} Package for {Bayesian} Multilevel Models Using {Stan}},
+  author   = {Paul-Christian Bürkner},
+  journal  = {Journal of Statistical Software},
+  year     = {2017},
+  volume   = {80},
+  number   = {1},
+  pages    = {1--28},
+  doi      = {10.18637/jss.v080.i01},
+  encoding = {UTF-8}
 }
 
-@misc{gabry_cmdstanr_2024,
-  author = {Gabry, Jonah and {\v{C}}e{\v{s}}novar, Rok and Johnson, Andrew
-            and Bronder, Steve},
+@misc{Gabry-Cesnovar-Johnson-etal:2024,
+  author = {Gabry, Jonah and {\v{C}}e{\v{s}}novar, Rok and Johnson, Andrew and Bronder, Steve},
   title  = {cmdstanr: {R} interface to {CmdStan}},
   year   = {2024},
-  howpublished = {R package, https://mc-stan.org/cmdstanr}
+  note   = {R package version 0.9.0.9000},
+  url    = {https://mc-stan.org/cmdstanr/}
 }
 
-@misc{burkner_posterior_2024,
-  author = {B{\"u}rkner, Paul-Christian and Gabry, Jonah and Kay, Matthew
-            and Vehtari, Aki},
-  title  = {posterior: Tools for working with posterior distributions},
-  year   = {2024},
-  howpublished = {R package, https://mc-stan.org/posterior}
+@misc{Burkner-Gabry-Kay-etal:2026,
+  title  = {posterior: Tools for Working with Posterior Distributions},
+  author = {Paul-Christian Bürkner and Jonah Gabry and Matthew Kay and Aki Vehtari},
+  year   = {2026},
+  note   = {R package version 1.7.1},
+  url    = {https://mc-stan.org/posterior/}
 }
 
 @incollection{Held-Schrodle-Rue:2010,
-	title = {Posterior and Cross-validatory Predictive Checks: A Comparison of {MCMC} and {INLA}},
-	booktitle = {Statistical {Modelling} and {Regression} {Structures}: {Festschrift} in {Honour} of {Ludwig} {Fahrmeir}},
-	publisher = {Physica-Verlag HD},
-	author = {Held, Leonhard and Schrödle, Birgit and Rue, Håvard},
-	editor = {Kneib, Thomas and Tutz, Gerhard},
-	year = 2010,
-	pages = {91--110}
+  title     = {Posterior and Cross-validatory Predictive Checks: A Comparison of {MCMC} and {INLA}},
+  booktitle = {Statistical {Modelling} and {Regression} {Structures}: {Festschrift} in {Honour} of {Ludwig} {Fahrmeir}},
+  publisher = {Physica-Verlag HD},
+  author    = {Held, Leonhard and Schrödle, Birgit and Rue, Håvard},
+  editor    = {Kneib, Thomas and Tutz, Gerhard},
+  year      = {2010},
+  pages     = {91--110}
 }
 
 @article{Li-Qiu-Zhang-etal:2016,
-	title = {Approximating cross-validatory predictive evaluation in {Bayesian} latent variable models with integrated {IS} and {WAIC}},
-	volume = 26,
-	issn = {1573-1375},
-	number = 4,
-	journal = {Statistics and Computing},
-	author = {Li, Longhai and Qiu, Shi and Zhang, Bei and Feng, Cindy X.},
-	year = 2016,
-	pages = {881--897}
+  title   = {Approximating cross-validatory predictive evaluation in {Bayesian} latent variable models with integrated {IS} and {WAIC}},
+  volume  = {26},
+  issn    = {1573-1375},
+  number  = {4},
+  journal = {Statistics and Computing},
+  author  = {Li, Longhai and Qiu, Shi and Zhang, Bei and Feng, Cindy X.},
+  year    = {2016},
+  pages   = {881--897}
 }
