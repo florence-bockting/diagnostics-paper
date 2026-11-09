@@ -5,3 +5,7 @@
 % Quarto joins the YAML authors with \and; print them as "A and B"
 \renewcommand{\and}{\unskip{} and }
 \ExecuteBibliographyOptions{sortlocale=general,maxnames=12,maxcitenames=3,parentracker=true,sortcites=false,uniquename=false,dashed=false,hyperref=true}
+\renewbibmacro{in:}{}
+\DeclareNameAlias{byeditor}{labelname}
+% JMLR-like citations and reference list
+\input{predoc2_bib.tex}
