@@ -58,7 +58,7 @@ source("R/figures.R")
 
 After fitting a Bayesian model we usually want to know how well it predicts
 new data, either to evaluate the model on its own or to choose between
-several models [@Vehtari+etal:PSIS-LOO:2017].
+several models [@vehtari_practical_2017].
 New data, however, are not always available, and *cross-validation* (CV)
 therefore evaluates the predictive performance of a model with the training
 data: it leaves out part of the data, the *fold*, fits the model to the
@@ -71,10 +71,10 @@ expensive.
 *Importance sampling* avoids the refits by reweighting the draws from the
 full-data posterior so that they represent the posterior without the fold.
 These weights, however, can be unstable and can even have infinite variance
-[@Vehtari+etal:PSIS-LOO:2017].
+[@vehtari_practical_2017].
 *Pareto smoothed importance sampling* (PSIS) stabilizes them and provides a
 diagnostic, *Pareto-$\hat{k}$*, that warns when the reweighting for a fold
-is not reliable [@Vehtari+etal:PSIS:2024].
+is not reliable [@vehtari_pareto_2024].
 
 Diagnostics are crucial for the practical use of CV methods, because without
 them a user cannot know whether to trust a CV estimate. Current practice relies
@@ -84,8 +84,8 @@ estimate itself (in the following *self-diagnostics*) have received less
 attention. Developing them requires new error estimates and
 a reference value against which to check whether these estimates are
 calibrated. In CV, brute-force is usually used as this reference
-[@Vehtari+etal:2016:LOO_for_GLVM; @Vehtari+etal:PSIS-LOO:2017; @Riha-Jedhoff-Buerkner-Vehtari:2026],
-but @Paananen+etal:2021:implicit showed that the brute-force estimate can
+[@vehtari_bayesian_2016; @vehtari_practical_2017; @riha_approximating_2026],
+but @paananen_implicitly_2021 showed that the brute-force estimate can
 itself be biased, for example when one observation is an outlier. This raises
 two questions.
 
@@ -146,7 +146,7 @@ diagnostics that come with them.
 In this paper, we use the *expected log predictive density* (elpd) as the
 measure of predictive performance, that is, the log density that the model
 assigns to a new observation, averaged over the distribution of new data
-[@Vehtari+etal:PSIS-LOO:2017].
+[@vehtari_practical_2017].
 Let $y = (y_1, \dots, y_n)$ be the data and $\theta$ the parameters of the
 model.
 Covariates, where a model has them, are omitted from the notation for
@@ -172,12 +172,12 @@ p(y_i \mid y_{-i}) = \int p(y_i \mid \theta)\, p(\theta \mid y_{-i})\,
 $$
 the average of the likelihood of $y_i$ over the leave-fold-out posterior.
 CV estimates the elpd by the sum of the logarithms of these densities
-[@Vehtari+etal:PSIS-LOO:2017]:
+[@vehtari_practical_2017]:
 $$
 \mathrm{elpd} = \sum_{i=1}^{n} \mathrm{elpd}_i, \qquad
 \mathrm{elpd}_i = \log p(y_i \mid y_{-i}) .
 $$
-Following @Vehtari+etal:PSIS-LOO:2017, we use the word elpd for this sum.
+Following @vehtari_practical_2017, we use the word elpd for this sum.
 Each $\mathrm{elpd}_i$ is the *fold term* of fold $i$, and the
 methods of this paper differ only in how they compute these terms.
 
@@ -200,7 +200,7 @@ $$
 where $p(y_g \mid \phi)$ is the data model of the group averaged over its
 own parameters.
 LOGO in this form measures how well the model predicts a new group
-[@Merkle+Furr+Rabe-Hesketh:2019].
+[@merkle_bayesian_2019].
 In the following, we describe the CV methods for LOO; for LOGO, replace $i$
 by $g$.
 
@@ -223,25 +223,25 @@ error*: if the computation is repeated with a new random seed, that is, in
 a new *run*, the estimate changes.
 Because every fold has its own MCMC run, the Monte Carlo errors of the fold
 terms are independent of each other, so the variance of the estimated elpd
-is the sum of the variances of the fold terms [@Cooper-Vehtari-Forbes-etal:2024].
+is the sum of the variances of the fold terms [@cooper_bayesian_2024].
 For the methods which use the same draws for all folds this is not
 true, and @sec-framework-diag shows why the difference matters.
 
 Brute-force is usually treated as exact, and in practice it is rarely
-checked [@Vehtari+etal:2016:LOO_for_GLVM; @Vehtari+etal:PSIS-LOO:2017].
+checked [@vehtari_bayesian_2016; @vehtari_practical_2017].
 Its random error can be quantified by the *Monte Carlo standard error*
 (MCSE), an estimate of the standard deviation over runs, of each fold term
-and of their sum [@Cooper-Vehtari-Forbes-etal:2024], but so far this has mainly been
+and of their sum [@cooper_bayesian_2024], but so far this has mainly been
 used to show that the error is small, not as a diagnostic that decides
 whether an estimate can be trusted.
 
 Brute-force, however, can itself be biased.
-@Paananen+etal:2021:implicit fitted a normal model to data with one outlier,
+@paananen_implicitly_2021 fitted a normal model to data with one outlier,
 a case where the leave-one-out value is known analytically, and found
 brute-force increasingly biased as the magnitude of the outlier increased.
 They used Pareto-$\hat{k}$ as a diagnostic for brute-force, and it flagged
 these runs.
-@Riha-Jedhoff-Buerkner-Vehtari:2026, in contrast, observed brute-force estimates that
+@riha_approximating_2026, in contrast, observed brute-force estimates that
 stayed close to their reference while Pareto-$\hat{k}$ exceeded its
 canonical threshold 0.7, and concluded that other diagnostics may be needed.
 Pareto-$\hat{k}$ sees that the observed values $p(y_i \mid \theta_s)$ look like
@@ -267,15 +267,15 @@ $$
 a harmonic mean of the likelihood values.
 A harmonic mean is dominated by its smallest terms: a few draws under which
 $y_i$ is very unlikely get very large weights, and the weights can even have
-infinite variance [@Vehtari+etal:PSIS-LOO:2017; @Silva+Zanella:2024:robustloo].
+infinite variance [@vehtari_practical_2017; @silva_robust_2023].
 Such draws are common when the full-data posterior and the leave-fold-out
 posterior are very different, which is typical for highly influential
-observations [@Vehtari+etal:PSIS:2024], and for the same reason importance
+observations [@vehtari_pareto_2024], and for the same reason importance
 sampling often fails in LOGO, where a fold contains many observations
-[@Vehtari-Lampinen:2002; @Cooper-Vehtari-Forbes-etal:2024; @Riha-Jedhoff-Buerkner-Vehtari:2026].
+[@vehtari_bayesian_2002; @cooper_bayesian_2024; @riha_approximating_2026].
 
 Pareto smoothed importance sampling (PSIS) reduces the influence of the
-largest weights [@Vehtari+etal:PSIS:2024].
+largest weights [@vehtari_pareto_2024].
 It fits a *generalized Pareto distribution* (GPD), a model for the upper tail
 of a distribution, to the $M = \min(0.2S, 3\sqrt{S})$ largest weights and
 replaces these weights by smoothed values from the fitted distribution.
@@ -283,18 +283,18 @@ The shape parameter of the fitted GPD, Pareto-$\hat{k}$, measures how heavy
 the tail of the weights is, and PSIS uses it as its diagnostic.
 With the usual number of draws ($S > 2000$), the PSIS estimate of a fold
 term is reliable when Pareto-$\hat{k} < 0.7$.
-For folds with Pareto-$\hat{k} > 0.7$, @Vehtari+etal:PSIS-LOO:2017 recommend
+For folds with Pareto-$\hat{k} > 0.7$, @vehtari_practical_2017 recommend
 refitting.
 The loo package also reports an MCSE for each fold term and combines them
 into an MCSE of the total as if the fold errors were independent
-[@Vehtari+etal:2026:loo], which ignores that all folds use the same full-data
+[@vehtari_loo_2022], which ignores that all folds use the same full-data
 posterior draws. @sec-framework-diag estimates the error of the total,
 including the correlation between folds, and @sec-fast-psis tests it.
 
 ##### Moment matching {#sec-background-mm}
 
 *Moment matching* (MM) tries to repair the importance sampling of a fold
-without a refit [@Paananen+etal:2021:implicit].
+without a refit [@paananen_implicitly_2021].
 The weighted mean of the draws estimates the mean of the
 leave-fold-out posterior.
 MM shifts the draws so that their mean equals this weighted mean; if that is
@@ -302,7 +302,7 @@ not enough, it also rescales the draws so that their variances match, and finall
 it matches their covariance.
 After each step the weights are recomputed for the transformed draws, and
 Pareto-$\hat{k}$ decides whether to continue.
-@Paananen+etal:2021:implicit combine the steps into a stepwise algorithm: use
+@paananen_implicitly_2021 combine the steps into a stepwise algorithm: use
 PSIS when Pareto-$\hat{k}$ is small, use MM when it is not, and refit when MM
 does not bring Pareto-$\hat{k}$ below the threshold.
 They regard a matched fold as reliable when the Pareto-$\hat{k}$ of its new
@@ -313,10 +313,10 @@ examples they reported only how often MM brings Pareto-$\hat{k}$ below the
 threshold.
 
 More recent studies, however, report mixed results on MM as a repair.
-@Riha-Jedhoff-Buerkner-Vehtari:2026 found that MM reduced Pareto-$\hat{k}$ but did not
+@riha_approximating_2026 found that MM reduced Pareto-$\hat{k}$ but did not
 always improve the estimate, and suggested that the reuse of the same draws
 may be the reason.
-@Bindoff:2026 found that MM reduced the error of PSIS only slightly
+@bindoff_partial_2026 found that MM reduced the error of PSIS only slightly
 for hierarchical models.
 
 Whether MM should be used to repair unstable weights therefore needs further
@@ -329,7 +329,7 @@ not be used.
 
 The extreme weights of PSIS arise when its proposal, the full-data posterior,
 is far from the leave-fold-out posterior.
-*Mixture importance sampling* [MixIS, @Silva+Zanella:2024:robustloo] uses a different proposal.
+*Mixture importance sampling* [MixIS, @silva_robust_2023] uses a different proposal.
 It runs MCMC once on
 $$
 q_{\mathrm{mix}}(\theta) \propto p(\theta \mid y)
@@ -344,18 +344,18 @@ $$
 for fold $i$.
 Each weight is the share of one fold in the sum, so it is at most one, and
 the estimator has finite asymptotic variance under weak conditions
-[@Silva+Zanella:2024:robustloo].
+[@silva_robust_2023].
 The cost is one additional MCMC run.
 The mixture gives more weight to folds with a small $p(y_i \mid y_{-i})$,
 which are the hardest to estimate, but when the leave-fold-out posteriors are
 very different, the mixture can have several modes and be difficult to
-sample [@Silva+Zanella:2024:robustloo].
+sample [@silva_robust_2023].
 The estimator stays consistent for any positive weights of the mixture
 components, that is, factors in front of the terms $1/p(y_{i'} \mid \theta)$.
-@Silva+Zanella:2024:robustloo note that unequal weights might improve
+@silva_robust_2023 note that unequal weights might improve
 efficiency, but they give no rule for choosing them and use equal weights.
 
-While the advantages of MixIS are well understood, @Silva+Zanella:2024:robustloo
+While the advantages of MixIS are well understood, @silva_robust_2023
 propose no MCSE or diagnostic for it, so users have been uncertain when to
 trust its estimate.
 @sec-diag-mixis provides a self-diagnostic, the balanced variant introduced
@@ -374,7 +374,7 @@ $p(y_{-i}) = \int p(\theta)\, p(y_{-i} \mid \theta)\, d\theta$.
 Marginal likelihoods are also the normalizing constants for the posterior
 distributions.
 We can estimate normalizing constants with bridge sampling
-[@Meng+Wong:1996; @Gronau+etal:2017].
+[@meng_simulating_1996; @gronau_tutorial_2017].
 For two unnormalized distributions $q_1$ and $q_2$ with normalizing constants
 $Z_1$ and $Z_2$,
 $$
@@ -390,25 +390,25 @@ constant of the other. A common choice is a normal distribution
 with mean and covariance matched to the posterior draws of the target distribution.
 Importance sampling is the special case $h = 1/q_2$, which needs draws from
 only one of the two distributions.
-@Meng+Wong:1996 give the bridge function with the smallest asymptotic
+@meng_simulating_1996 give the bridge function with the smallest asymptotic
 error, compute the estimate by a simple iteration, and show that using
 draws from both distributions can reduce the error by orders of magnitude when the two
 distributions are far apart.
 With this bridge function, each term of the two sample averages is bounded,
 so a few extreme draws cannot dominate the estimate; the method still
-requires the two distributions to overlap [@Meng+Wong:1996; @Gronau+etal:2017].
+requires the two distributions to overlap [@meng_simulating_1996; @gronau_tutorial_2017].
 When the overlap is poor, the draws can first be moved closer to each other,
-for example by a shift or a rescaling [@Meng+Wong:1996].
+for example by a shift or a rescaling [@meng_simulating_1996].
 
-@Micaletto+Vehtari:2025 derive an MCSE for bridge sampling that accounts for
+@micaletto_bridge_2026 derive an MCSE for bridge sampling that accounts for
 the autocorrelation of MCMC draws, and show that it is reliable when it is
 below 0.3.
 They also found that Pareto-$\hat{k}$, computed on the terms of the bridge
 estimator, is not a useful diagnostic for bridge sampling.
 
-@Riha-Jedhoff-Buerkner-Vehtari:2026 use bridge sampling with a multivariate normal
+@riha_approximating_2026 use bridge sampling with a multivariate normal
 proposal distribution to estimate $p(y)$ and $p(y_{-g})$ and so obtain
-a reference value for LOGO. @Riha-Jedhoff-Buerkner-Vehtari:2026 also investigate
+a reference value for LOGO. @riha_approximating_2026 also investigate
 the use of bridge sampling to estimate $p(y_g \mid \phi)$ at each
 posterior draw of $\phi$, and use these estimates with
 PSIS (see also @sec-integration).
@@ -470,7 +470,7 @@ $$
 $$
 which is the *error estimate* of the self-diagnostic.
 It is computed from the same draws as the estimate, so it
-can fail for the same reasons [@Vehtari-Lampinen:2002].
+can fail for the same reasons [@vehtari_bayesian_2002].
 A self-diagnostic therefore has two further parts: *reliability checks*,
 which test whether the error estimate can be believed, and a *trust rule*,
 which combines the error estimate and the reliability checks into one
@@ -494,7 +494,7 @@ between folds.
 The covariance term depends on how the draws are used.
 When every fold estimate is computed from draws of its own, as in brute
 force, the covariances are zero, and the total MCSE is the *root sum of
-squares* (RSS) of the fold MCSEs [@Cooper-Vehtari-Forbes-etal:2024],
+squares* (RSS) of the fold MCSEs [@cooper_bayesian_2024],
 $$
 \mathrm{mcse}_{\mathrm{total}} = \mathrm{RSS}
   = \sqrt{\textstyle\sum_i \mathrm{mcse}_i^2} .
@@ -510,7 +510,7 @@ folds before squaring.
 The *influence* $\psi_{i,s}$ of draw $s$ on fold $i$ is the first-order
 change in $\widehat{\mathrm{elpd}}_{m,i}$ when draw $s$ receives slightly
 more weight than the other draws, a construction known as the
-*infinitesimal jackknife* (IJ) [@Giordano-Stephenson-Liu-etal:2019].
+*infinitesimal jackknife* (IJ) [@giordano_swiss_2019].
 The total MCSE is then
 $$
 \mathrm{mcse}_{\mathrm{total}}^2
@@ -548,7 +548,7 @@ too small exactly when the error is large.
 Instead of relying on the draws alone, we can model the tail.
 As PSIS does for its weights, a GPD fitted to the
 largest values describes the part of the tail that the draws miss
-[@Vehtari+etal:PSIS:2024].
+[@vehtari_pareto_2024].
 When its shape $\hat{k}$ is at least $1/2$, however, the fitted tail has
 infinite variance, so the tail model needs a truncation point beyond which
 no values are expected; with it, the tail has a finite variance, which
@@ -630,13 +630,13 @@ MCSE uses the truncated tail model instead of @eq-delta.
 
 We fit a GPD to the $M$ largest values $p(y_i \mid \theta_s)$, with
 threshold $c$ (the largest value below these $M$), scale $\hat{\sigma}$
-and shape $\hat{k}$ [@Vehtari+etal:PSIS:2024].
+and shape $\hat{k}$ [@vehtari_pareto_2024].
 Under the fitted GPD, the standardized tail value
 $X = 1 + \hat{k}\,(p(y_i \mid \theta_s) - c)/\hat{\sigma}$ follows a Pareto
 distribution.
 The values $p(y_i \mid \theta_s)$ may be bounded, but when the bound lies
 beyond the observed draws, the draws behave as if the tail were unbounded,
-and $\hat{k}$ is positive [@Vehtari+etal:PSIS:2024, Sec. 3.2.9].
+and $\hat{k}$ is positive [@vehtari_pareto_2024, Sec. 3.2.9].
 The draws therefore do not show where the bound is, so we supply it as an
 explicit upper bound $y_{\max}$ on $p(y_i \mid \theta_s)$, which on the
 standardized scale becomes
@@ -645,7 +645,7 @@ In addition, a sample of $S$ draws from the fitted Pareto distribution is
 not expected to contain values beyond $\tau_S = S^{\hat{k}}$, so we
 truncate at $\tau_{\mathrm{eff}} = \min(\tau, \tau_S)$.
 A Pareto distribution truncated in this way has a finite mean and variance
-[@Vehtari+etal:PSIS:2024, App. A].
+[@vehtari_pareto_2024, App. A].
 We combine them with the empirical mean and variance of the other $S - M$
 values by the law of total variance, which also accounts for the
 difference between the two means, and use the resulting variance
@@ -737,7 +737,7 @@ $$
 $$
 A draw under which $y_i$ is more likely than on average increases the fold
 term, and a draw under which it is less likely decreases it.
-The fold MCSE is the plug-in MCSE of @Vehtari+etal:PSIS:2024, computed from the
+The fold MCSE is the plug-in MCSE of @vehtari_pareto_2024, computed from the
 smoothed weights and mapped to the log scale; the relative ESS of the
 values $p(y_i \mid \theta_s)$, $\mathrm{relESS}_i$, accounts for the
 autocorrelation of the draws.
@@ -760,7 +760,7 @@ This truncGPD MCSE is used only for the bias predictor; the reported MCSE
 is the IJ total.
 The reliability check warns when the Pareto-$\hat{k}$ of the PSIS weights
 of a fold, $\hat{k}_{\mathrm{psis}}$, is above 0.7
-[@Vehtari+etal:PSIS:2024].
+[@vehtari_pareto_2024].
 
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
@@ -795,7 +795,7 @@ For brute-force, the draws already come from the leave-fold-out
 posterior, so there is no mismatch between proposal and target to correct.
 Instead, moment matching moves the draws toward the region where
 $p(y_i \mid \theta)$ is large, which reduces the error of the mean
-$\hat{p}_i$ when $y_i$ lies far in the tail [@Paananen+etal:2021:implicit].
+$\hat{p}_i$ when $y_i$ lies far in the tail [@paananen_implicitly_2021].
 To avoid making an accurate estimate worse, we apply it only to folds
 where the self-diagnostic of the fold warns: when
 $|\mathrm{bias}_{\mathrm{pred},i}^{\mathrm{bf}}| > 1$ nat, or when the
@@ -889,7 +889,7 @@ that they are heavy-tailed.
 The MCMC run on the mixture is checked separately: the mixture can have
 several modes, and an ESS of the common weights, $\mathrm{ESS}(u)$, below
 about 10 with four chains shows that the chains are in different modes
-[@Vehtari-Gelman-Simpson-etal:2021].
+[@vehtari_rank_2021].
 
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
@@ -936,7 +936,7 @@ $q_{\mathrm{full}}(\theta) = p(y \mid \theta)\,p(\theta)$ and
 $q_{\mathrm{loo}}(\theta) = p(y_{-i} \mid \theta)\,p(\theta)$.
 With $S$ full-data draws $\theta^{\mathrm{f}}_s$, $S$ leave-fold-out draws
 $\theta^{\mathrm{l}}_s$ and the optimal bridge function of
-@Meng+Wong:1996, the fold estimate is
+@meng_simulating_1996, the fold estimate is
 $$
 \widehat{\mathrm{elpd}}_i^{\mathrm{bridge}} = \log \hat{\lambda}_i,
 \qquad
@@ -973,9 +973,9 @@ force.
 Unlike the values $p(y_i \mid \theta_s)$ of brute-force, the terms are
 bounded, $N_{i,s} \leq 1/\omega_{\mathrm{f}}$ and
 $D_{i,s} \leq 1/(\omega_{\mathrm{l}} \hat{\lambda}_i)$, so a few extreme
-draws cannot dominate the estimate [@Gronau+etal:2017], and no tail model is needed
-[@Micaletto+Vehtari:2025].
-The fold MCSE is the bridge-sampling MCSE of @Micaletto+Vehtari:2025, the
+draws cannot dominate the estimate [@gronau_tutorial_2017], and no tail model is needed
+[@micaletto_bridge_2026].
+The fold MCSE is the bridge-sampling MCSE of @micaletto_bridge_2026, the
 delta method (@eq-delta) applied to the two means, each with the ESS of its
 own draws, mapped to the log scale as for PSIS; the two draw sets are
 independent, so the two means have no covariance.
@@ -994,7 +994,7 @@ showed no detectable finite-$S$ bias (@sec-reference-check), so it has no
 bias predictor.
 
 Bridge sampling requires that the two posteriors overlap
-[@Meng+Wong:1996; @Gronau+etal:2017], and on folds with a large
+[@meng_simulating_1996; @gronau_tutorial_2017], and on folds with a large
 influence they may not.
 We measure the overlap by the *cross-density gap*,
 $$
@@ -1011,7 +1011,7 @@ tail diagnostic has little to measure, whereas the
 gap measures directly what bridge sampling needs.
 
 On folds with a wide gap we move the two posteriors closer before
-bridging, as @Meng+Wong:1996 suggest.
+bridging, as @meng_simulating_1996 suggest.
 The *MM-mean* shifts the full-data draws, on the unconstrained scale, to
 the mean of the leave-fold-out draws,
 $\tilde{\theta}^{\mathrm{f}}_s = \theta^{\mathrm{f}}_s
@@ -1032,7 +1032,7 @@ where $\tilde{\lambda}_i$ is @eq-bridge computed with
 $\tilde{\theta}^{\mathrm{f}}_s$ in place of $\theta^{\mathrm{f}}_s$.
 We keep the plain estimate wherever it passes, because the shift adds
 Monte Carlo error that the IJ total MCSE does not account for.
-Unlike brute-force + bridge sampling [@Riha-Jedhoff-Buerkner-Vehtari:2026], which
+Unlike brute-force + bridge sampling [@riha_approximating_2026], which
 estimates $p(y)$ and $p(y_{-i})$ separately so that their errors add, the
 CV bridge estimates their ratio directly, and much of the error cancels.
 Bridge sampling of the two marginal likelihoods, each against its own
@@ -1152,11 +1152,11 @@ The refit without group $g$ contains no data from the group, so it gives
 draws of $\phi$ but no information about $b_g$.
 The usual refit therefore draws $b_g$ from $p(b_g \mid \phi)$ for each draw
 of $\phi$ and averages $p(y_g \mid b_g, \phi)$ over these draws
-[@Riha-Jedhoff-Buerkner-Vehtari:2026].
+[@riha_approximating_2026].
 When the group has many observations, $p(y_g \mid b_g, \phi)$ is large only
 in a small region of $b_g$, few draws from $p(b_g \mid \phi)$ fall into this
 region, and the average is dominated by these few draws
-[@Gronau+etal:2017].
+[@gronau_tutorial_2017].
 LOO in models with singleton or small groups has the same computational
 problem.
 For LOO with several observations per group, the integrated
@@ -1169,21 +1169,21 @@ $$
 In most cases we compute these integrals after MCMC, from the saved draws, so that integration can
 be added only when a self-diagnostic warns.
 
-For normal data models this integral has a closed form; @Vehtari+etal:2016:LOO_for_GLVM
+For normal data models this integral has a closed form; @vehtari_bayesian_2016
 call this *integrated importance sampling*.
 For other data models the integral must be approximated.
 @Held-Schrodle-Rue:2010 use *Laplace approximation*,
 which replaces the integrand by a normal approximation around its mode.
 @Li-Qiu-Zhang-etal:2016 use simple Monte Carlo by sampling
 independently from $p(b_g \mid \phi)$.
-@Merkle+Furr+Rabe-Hesketh:2019 use *adaptive Gauss--Hermite quadrature*, a rule that
+@merkle_bayesian_2019 use *adaptive Gauss--Hermite quadrature*, a rule that
 evaluates the integrand at a few fixed points, placed according to the
 posterior mean and standard deviation of the group's parameters.
-@Bindoff:2026 integrates a scalar group effect in closed form for
+@bindoff_partial_2026 integrates a scalar group effect in closed form for
 normal data models and otherwise by quadrature over the population
 distribution of the effect, with 64 points scaled by its standard deviation.
 
-@Riha-Jedhoff-Buerkner-Vehtari:2026 compare simple Monte Carlo, adaptive
+@riha_approximating_2026 compare simple Monte Carlo, adaptive
 Gauss--Hermite quadrature, bridge sampling, and the Laplace approximation,
 each combined with PSIS.
 Every method that uses an approximate integral inherits the error of that
@@ -1198,10 +1198,10 @@ data models, the Laplace approximation can fail, and quadrature is feasible for
 one or two parameters. Where the integrand is (nearly) log-concave, the Laplace
 approximation can be corrected by importance sampling, also in more dimensions.
 We propose an efficient approach for that correction. The proposal distribution
-is a split-normal widened separately on each side of the mode [@Geweke:1989]
+is a split-normal widened separately on each side of the mode [@geweke_bayesian_1989]
 with a widening rule modified to exploit the fact that the prior is normal. Instead
-of independent draws we use randomized quasi-Monte Carlo [@LEcuyer:2018:rqmc;
-@Owen:2026:rqmc]. Independent randomizations of
+of independent draws we use randomized quasi-Monte Carlo [@lecuyer_randomized_2018;
+@owen_randomized_2026]. Independent randomizations of
 the point set are used to estimate the Jensen bias of the logarithm of the inner estimate.
 Unlike the bias of the fold estimate (@sec-framework-diag), we remove this bias,
 because the inner integrand is light-tailed, the second-order term is
@@ -1263,8 +1263,8 @@ Appendix [-@sec-cells] lists them with the reasons.
 Each cell is computed $R = 100$ times with the same data and a new random
 seed for MCMC, so that the variation over runs is Monte Carlo error only.
 Every method uses $S = 4000$ posterior draws from 4 chains of the
-No-U-Turn sampler, the default of Stan [@Hoffman+Gelman:2014:nuts;
-@StanTeam:2026], initialized with Pathfinder [@Zhang+etal:2022:pathfinder], which
+No-U-Turn sampler, the default of Stan [@hoffman_nouturn_2014;
+@stan_2026], initialized with Pathfinder [@zhang_pathfinder_2022], which
 reduces the chance that a chain starts in a minor mode.
 For run $r$ of a method, the error is
 $\mathrm{err}_r = \widehat{\mathrm{elpd}}_m^{(r)} - \mathrm{elpd}_{\mathrm{ref}}$,
@@ -1283,11 +1283,11 @@ self-diagnostic is calibrated when the two agree.
 
 : What we compare for every method and cell. {#tbl-measures}
 
-We fit the models with CmdStan through cmdstanr [@Gabry-Cesnovar-Johnson-etal:2024] and
-brms [@Buerkner:2017:brms], compute PSIS and moment matching for PSIS with
-the loo package [@Vehtari+etal:2026:loo], Pareto-$\hat{k}$ with the posterior
-package [@Burkner-Gabry-Kay-etal:2026], and moment matching for brute-force with
-the iwmm package of @Paananen+etal:2021:implicit.
+We fit the models with CmdStan through cmdstanr [@gabry_cmdstanr_2024] and
+brms [@burkner_brms_2017], compute PSIS and moment matching for PSIS with
+the loo package [@vehtari_loo_2022], Pareto-$\hat{k}$ with the posterior
+package [@burkner_posterior_2024], and moment matching for brute-force with
+the iwmm package of @paananen_implicitly_2021.
 All methods are implemented in the R package loobench
 (see \url{https://github.com/avehtari/loobench}).
 
@@ -1575,7 +1575,7 @@ mostly by a factor of 5 to 15 and by up to about 60 on phase2a; only on
 roaches_p is it about right (20 against 21 nat).
 On roaches, for example, it predicts about 15 nat against a realized 249 nat;
 such cells lie far above the diagonal in the middle panel of @fig-psis-calib.
-This agrees with @Vehtari+etal:PSIS:2024: above 0.7, the bias of PSIS dominates
+This agrees with @vehtari_pareto_2024: above 0.7, the bias of PSIS dominates
 its variance.
 More draws do not remove this bias: from $S = 4000$ to $S = 16000$, only
 roaches_nb and lsat reduce their bias at the Monte Carlo rate.
@@ -1616,8 +1616,8 @@ Moment matching does not reliably improve the estimate.
 It moves the estimate by tens of nats on phase2a ($+61$ to $+1.3$ nat) and
 roaches_p ($+21$ to $+1.0$ nat), but both cells stay untrusted.
 It makes the estimate worse on lsat ($+3.3$ to $+3.9$ nat) and Mth ($+2.2$
-to $+3.9$ nat), which agrees with @Riha-Jedhoff-Buerkner-Vehtari:2026 and
-@Bindoff:2026.
+to $+3.9$ nat), which agrees with @riha_approximating_2026 and
+@bindoff_partial_2026.
 The bias predictor after matching is not usable: on seven cells it is
 hundreds to tens of thousands of nats, because the terms after matching have no
 finite variance.
@@ -1658,7 +1658,7 @@ Moment matching is not a reliable estimator: it does not reliably reduce the
 error, and its bias cannot be predicted.
 As a check, it adds correct trust on 8 of 24 cells, but it also trusts biased
 runs on sleep and mcycle_gp.
-It is cheap and implemented in the loo package [@Vehtari+etal:2026:loo], so it
+It is cheap and implemented in the loo package [@vehtari_loo_2022], so it
 stays in the workflow of @sec-workflow; where it is not available, it can be
 skipped.
 ```{=latex}
@@ -1852,10 +1852,10 @@ Based on the results of our experiments, we combine the methods into a
 workflow that starts with the cheapest method and moves to a more expensive one
 only when the self-diagnostic of the cheaper method does not trust the run, so
 that the cost stays low where the problem is easy.
-The workflow extends the stepwise algorithm of @Paananen+etal:2021:implicit,
+The workflow extends the stepwise algorithm of @paananen_implicitly_2021,
 which moves from PSIS to moment matching to refitting according to
 Pareto-$\hat{k}$, and the practice of refitting only the folds with high
-Pareto-$\hat{k}$ [@Vehtari+etal:PSIS:2024].
+Pareto-$\hat{k}$ [@vehtari_pareto_2024].
 The difference is that every step now has a self-diagnostic for the
 total elpd, not only a check of each fold.
 
@@ -1921,8 +1921,8 @@ Pareto-$\hat{k}$ for PSIS or the overlap check of the CV bridge, into one
 decision.
 
 Earlier evaluations of CV approximations used brute-force as the reference
-and treated it as exact [@Vehtari+etal:2016:LOO_for_GLVM; @Vehtari+etal:PSIS-LOO:2017;
-@Silva+Zanella:2024:robustloo; @Bindoff:2026].
+and treated it as exact [@vehtari_bayesian_2016; @vehtari_practical_2017;
+@silva_robust_2023; @bindoff_partial_2026].
 Our results do not invalidate these evaluations, but they narrow the
 conditions under which they hold.
 When the data model fits the data and no fold has an extreme influence,
@@ -1943,8 +1943,8 @@ Integration removes the whole error on pupil_sigma_group, but on
 pupil_group it removes less than half ($-48$ to $-30$ nat).
 
 The self-diagnostic of brute-force also explains why
-@Paananen+etal:2021:implicit found Pareto-$\hat{k}$ to flag biased runs, while
-@Riha-Jedhoff-Buerkner-Vehtari:2026 observed accurate estimates with $\hat{k}$ above
+@paananen_implicitly_2021 found Pareto-$\hat{k}$ to flag biased runs, while
+@riha_approximating_2026 observed accurate estimates with $\hat{k}$ above
 0.7 (@sec-background-bf).
 Pareto-$\hat{k}$ sees that the values $p(y_i \mid \theta_s)$ have a heavy
 tail, but not where this tail ends; the truncGPD MCSE adds this bound,
@@ -1964,7 +1964,7 @@ And its terms are bounded, so a few extreme draws cannot dominate the
 estimate, as they do for brute-force when $p(y_i \mid \theta_s)$ has a
 heavy tail.
 It is also more accurate than bridge sampling of the two marginal
-likelihoods [@Riha-Jedhoff-Buerkner-Vehtari:2026], because it estimates their ratio
+likelihoods [@riha_approximating_2026], because it estimates their ratio
 directly, so that much of the error cancels.
 
 We checked the CV bridge in two ways (@sec-reference-check).
@@ -1977,13 +1977,13 @@ roaches, whose reference it is, and pupil_group, where it fails.
 A bias that does not shrink with $S$ is therefore unlikely on these cells.
 
 PSIS is accurate when every $\hat{k}_{\mathrm{psis}}$ is below 0.7, the
-threshold of @Vehtari+etal:PSIS:2024. Above it, PSIS is usually biased, and its
+threshold of @vehtari_pareto_2024. Above it, PSIS is usually biased, and its
 trust rule rejects the runs where some fold exceeds it, also the few accurate ones.
 Moment matching does not reliably improve the PSIS estimate, in agreement
-with @Riha-Jedhoff-Buerkner-Vehtari:2026 and @Bindoff:2026.
+with @riha_approximating_2026 and @bindoff_partial_2026.
 It often brings $\hat{k}$ below 0.7 without improving the estimate,
 probably because the transform is fitted to the same draws that it then
-reweights [@Riha-Jedhoff-Buerkner-Vehtari:2026].
+reweights [@riha_approximating_2026].
 Fitting the transform on one half of the draws and the estimate on the
 other half removes this bias, but the variance grows so much that the
 RMSE does not decrease (Code availability, section *PSIS + moment
@@ -1992,8 +1992,8 @@ Moment matching is therefore useful as a check on PSIS rather than as an
 estimator, and as a check it adds correct trust on 8 of 24 cells; on
 sleep and mcycle_gp, it also trusts biased runs.
 
-MixIS is more robust than PSIS [@Silva+Zanella:2024:robustloo], but
-@Silva+Zanella:2024:robustloo gave no MCSE or diagnostic, so a user could not decide
+MixIS is more robust than PSIS [@silva_robust_2023], but
+@silva_robust_2023 gave no MCSE or diagnostic, so a user could not decide
 whether to trust an estimate.
 With the self-diagnostic, this decision becomes possible: MixIS is more
 accurate than PSIS on most cells, and its trust rule rejects every run
@@ -2001,7 +2001,7 @@ where it fails, except on sleep.
 The false trust on sleep comes from the common term of the mixture: where
 a few components dominate, it is poorly estimated, and the predicted RMSE
 is too small.
-@Silva+Zanella:2024:robustloo also noted that unequal weights of the mixture
+@silva_robust_2023 also noted that unequal weights of the mixture
 components might improve efficiency, but they gave no rule for choosing
 them.
 We set the weights proportional to
@@ -2044,7 +2044,7 @@ they share. The importance sampling correction removes the error of the Laplace
 approximation.
 A quadrature rule can fail in the same way: with a 64-node Gauss--Hermite
 rule placed according to the population distribution, the kind used by
-@Bindoff:2026, integrated PSIS, MixIS and balanced MixIS are
+@bindoff_partial_2026, integrated PSIS, MixIS and balanced MixIS are
 4.5--7 nat below the reference on pupil_sigma_group, again with normal
 diagnostics, whereas a mode-centered
 rule is within a few tenths of a nat (Code availability, appendix *An
@@ -2056,8 +2056,8 @@ usual adaptive quadrature approach).
 ### Limitations {#sec-limitations}
 
 The thresholds of the trust rules are choices: 0.7 for Pareto-$\hat{k}$
-and 0.3 for the bridge MCSE follow earlier work [@Vehtari+etal:PSIS:2024;
-@Micaletto+Vehtari:2025], the 1-nat threshold and the others are ours, and
+and 0.3 for the bridge MCSE follow earlier work [@vehtari_pareto_2024;
+@micaletto_bridge_2026], the 1-nat threshold and the others are ours, and
 none is derived from a bound.
 The 1-nat threshold already causes false alarms, as on gcse_n_group and
 sleep_group, where brute-force is accurate but every run is rejected, and
@@ -2065,13 +2065,13 @@ it does not depend on the difference between the models being compared:
 a user whose models differ by 20 nat can accept a larger error than one
 whose models differ by 2 nat.
 Folds with an extreme influence remain the hardest cases, as on
-pupil_group; @Bindoff:2026 predicts such failures of PSIS from the
+pupil_group; @bindoff_partial_2026 predicts such failures of PSIS from the
 structure of the model, before any computation, but we know of no similar
 prediction for brute-force and the mixture methods.
 We studied LOO and LOGO with folds that are conditionally independent
 given the parameters, and the Monte Carlo error of a single elpd, not the
 error of a difference between two models or the uncertainty from having
-finite data [@Sivula-Magnusson-Vehtari:2025].
+finite data [@sivula_uncertainty_2022].
 All runs used the No-U-Turn sampler of Stan with Pathfinder
 initialization, so the mixture methods may behave differently with other
 samplers, and we did not compare the computing time of the CV methods.
@@ -2162,7 +2162,7 @@ describes.
 <!-- Why: honest placeholder; the data sources are not yet documented.
      | Follows from: the table names the cells. -->
 [TODO: Aki. One sentence per data set: source, size, and what the model
-is; possible sources posteriordb and @Merkle+Furr+Rabe-Hesketh:2019 for
+is; possible sources posteriordb and @merkle_bayesian_2019 for
 verbagg_group (316 persons, 24 items; L34). Confirm before citing.]
 
 | Scope | Cell | Data model | Folds | Dim. | Reference |
