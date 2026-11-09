@@ -2157,13 +2157,46 @@ loobench.]
 ### The cells of the experiments {#sec-cells}
 
 @tbl-cells lists the 37 cells of @sec-experiments, which @sec-testbed-cells
-describes.
+describes. This section also explains why we selected each cell.
 
-<!-- Why: honest placeholder; the data sources are not yet documented.
-     | Follows from: the table names the cells. -->
-[TODO: Aki. One sentence per data set: source, size, and what the model
-is; possible sources posteriordb and @Merkle+Furr+Rabe-Hesketh:2019 for
-verbagg_group (316 persons, 24 items; L34). Confirm before citing.]
+The cells phase2a and phase3 were used by @Paananen+etal:2021:implicit to
+illustrate the benefits of moment matching. The cell voice was used by
+@Silva+Zanella:2024:robustloo to illustrate the benefits of mixture importance
+sampling. The cell roaches is an example where PSIS, PSIS+MM and MixIS fail.
+The cell roaches_nb is an easier variant, and roaches_p is a harder
+misspecified variant. The cell nabiximols is a hierarchical model with a
+non-Gaussian data model and a small number of observations per group, and
+nabiximols_group is the LOGO variant. The cell sleep is a Gaussian
+hierarchical model with a known model misspecification, and sleep_t is the
+corresponding variant with a more robust data model. The cells sleep_group and
+sleep_t_group are the LOGO variants. The cell student_r2d2 is an example of a
+regression with a moderately high-dimensional posterior that is still easy for
+PSIS. The cells roaches, roaches_nb, roaches_p, nabiximols, sleep, sleep_t and
+student_r2d2 were used by @Gelman-Vehtari-Mcelreath-etal:2026 to demonstrate
+PSIS and model comparison. The cell sleep_group was used by
+@Riha-Jedhoff-Buerkner-Vehtari:2026 in LOGO experiments.
+
+The cells Mh, Mtbh and Mth differ from the other cells because they are
+capture--recapture models, and they also have quite high-dimensional
+posteriors. The cell lsat has a high-dimensional posterior and is known to be
+difficult for marginal likelihood estimation with bridge sampling
+[@Micaletto+Vehtari:2025]. The cell mcycle_gp is a flexible Gaussian process
+model with a different type of posterior dependencies than plain hierarchical
+models. The cells Mh, Mtbh, Mth, lsat and mcycle_gp are from posteriordb
+[@Magnusson-etal:2025:posteriordb] and were used for bridge sampling
+experiments on the marginal likelihood by @Micaletto+Vehtari:2025.
+
+The cell bangladesh_group is a non-Gaussian hierarchical model previously used
+by @McElreath:2020. The pupil data set has many observations per group
+(median 120), which makes many groups highly influential in LOGO.
+The cells gcse_n_group and pupil_group use a normal model that allows analytic
+integration, and gcse_bb_group and pupil_sigma_group are more challenging
+variants that require quadrature integration. The pupil data were used by
+@Nicenboim-Schad-Vasishth:2025 in exercises on hierarchical models. The gcse
+data (data set Gcsemv in the mlmRev package, @Bates-Maechler-Bolker:2026) were
+used by @Lee-Sim-Ji-etal:2018 in a tutorial on multilevel models. Variants of
+the verbagg_group model were used by @Merkle+Furr+Rabe-Hesketh:2019 and
+@Riha-Jedhoff-Buerkner-Vehtari:2026 in LOGO experiments..
 
 | Scope | Cell | Data model | Folds | Dim. | Reference |
 |:------|:------------------------|:-------------------|----:|----:|:---------------|
