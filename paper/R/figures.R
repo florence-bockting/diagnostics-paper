@@ -42,7 +42,7 @@ cell_meta <- tibble::tribble(
   "mcycle_gp-accel_gp",                             "mcycle_gp",    "GP regression",                 66,    "no",  "no",
   "sleep_group",                                    "sleep_group",  "Gaussian LOGO (analytic int.)", 42,    "yes", "no",
   "sleep_t_group",                                  "sleep_t_group","Student-t LOGO (quadr.)",       43,    "yes", "no",
-  "nabiximols_group",                               "nabiximols_grp","beta-binomial LOGO (quadr.)",  114,   "yes", "no",
+  "nabiximols_group",                               "nabiximols_group","beta-binomial LOGO (quadr.)",114,   "yes", "no",
   "verbagg_group",                                  "verbagg_group","ordered-logistic LOGO (Laplace)",1601, "yes", "no",
   "gcse_n_group",                                   "gcse_n_group", "Gaussian LOGO (analytic int.)", 152,   "yes", "no",
   "gcse_bb_group",                                  "gcse_bb_group","beta-binomial LOGO (quadr.)",   77,    "yes", "no",

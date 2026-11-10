@@ -2181,8 +2181,8 @@ variants that require quadrature integration. The pupil data were used by
 @Nicenboim-Schad-Vasishth:2025 in exercises on hierarchical models. The gcse
 data (data set Gcsemv in the mlmRev package, @Bates-Maechler-Bolker:2026) were
 used by @Lee-Sim-Ji-etal:2018 in a tutorial on multilevel models. Variants of
-the verbagg_grp model were used by @Merkle+Furr+Rabe-Hesketh:2019 and
-@Riha-Jedhoff-Buerkner-Vehtari:2026 in LOGO experiments..
+the verbagg_group model were used by @Merkle+Furr+Rabe-Hesketh:2019 and
+@Riha-Jedhoff-Buerkner-Vehtari:2026 in LOGO experiments.
 
 | Scope | Cell | Data model | Folds | Dim. | Reference |
 |:------|:------------------------|:-------------------|----:|----:|:---------------|
