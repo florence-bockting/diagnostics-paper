@@ -20,3 +20,6 @@ Without `python3`, run only the render step in `paper/`:
 ```
 quarto render main.qmd --to pdf
 ```
+
+## TODO
+- URL/DOI in Section Code availability
