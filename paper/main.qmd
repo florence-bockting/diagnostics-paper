@@ -1393,8 +1393,9 @@ marginal likelihoods, which does not need the posteriors to overlap.
 
 On phase2a, the plain estimate of one fold is about 50 nat off. The gap check
 rejects this fold in every run, and its MM-mean passes the checks. With the
-trust rule at $S = 4000$, the realized RMSE is 0.72 nat, below the 1-nat
+trust rule at $S = 4000$, the realized RMSE is 0.66 nat, below the 1-nat
 threshold.
+The median IJ total MCSE is 0.63 nat, and the realized SD is 0.66 nat.
 
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
@@ -1805,16 +1806,19 @@ The five cells with a large remaining bias are red in @fig-bal-calib: no
 run is trusted on them.
 On three cells where standard MixIS fails, balancing makes the runs
 trusted: sleep, sleep_grp and bangladesh_grp.
-The exception is pupil_grp (int-an), where the mixture sampler fails.
+The exception is pupil_grp (int-an).
 Its bias is $+28.5$ nat, and the predicted RMSE alone trusts 17% of runs.
-In 36 of the 100 runs, $\mathrm{ESS}_{\mathrm{IS}}(u)$ is below 10.
-6 of the 17 trusted runs are among them.
-So 11% of runs are trusted and have $\mathrm{ESS}_{\mathrm{IS}}(u)$ of at
-least 10.
-Neither $\mathrm{ESS}_{\mathrm{IS}}(u)$ nor the predicted RMSE can detect a
-mode that all chains missed.
+The balanced mixture run does not converge in most runs.
+The largest $\widehat{R}$ [@Vehtari-Gelman-Simpson-etal:2021] over the
+parameters is above 1.05 in 71 of 100 runs, and $\mathrm{ESS}(u)$ is below
+10 in 33.
+In the 12 runs with the largest $\widehat{R}$ at most 1.01, $\hat{k}(u)$ is
+between 3.9 and 5.3.
+Their predicted RMSE is between 0.7 and 1.7 nat, and their bias is as large
+as that of standard MixIS.
+Every run has either $\widehat{R}$ above 1.01 or $\hat{k}(u) > 0.7$.
 The likely cause is the extreme influence of subject 20, but we have not
-verified the modes directly.
+verified this.
 
 The self-diagnostic of bMixIS is better calibrated than that of
 standard MixIS: its predicted RMSE is closer to the realized RMSE on 26 cells,
@@ -1843,8 +1847,7 @@ fig_mixis_bal_asym()
 Where the folds are already similar, bMixIS adds Monte Carlo variance.
 On Mh and lsat, the trusted % at $S = 4000$ falls from 100% to 4% and
 from 91% to 50%.
-On pupil_sigma_grp (int-anqu) it falls from 100% to 96%, because the
-balanced mixture has several modes there.
+On pupil_sigma_grp (int-anqu) it falls from 100% to 96%.
 This cost is finite-sample variance, which more draws remove.
 With $S = 16000$ the predicted RMSE falls from 1.20 to 0.61 nat on Mh and
 from 1.01 to 0.50 nat on lsat, and all runs are trusted.
@@ -1862,8 +1865,8 @@ calibration of its predicted RMSE on 26, at the same cost as MixIS.
 Where the folds are already similar, it adds Monte Carlo variance, which
 more draws remove.
 We therefore balance by default.
-Its trust rule fails on one cell, where the mixture sampler has not
-converged.
+Its trust rule fails on one cell, where the convergence check or
+$\hat{k}(u)$ warns in every run.
 ```{=latex}
 \end{minipage}}\par
 ```
@@ -2038,8 +2041,8 @@ Balancing reduces the error on 26 of the 36 cells and repairs the failure
 of MixIS on sleep, sleep_grp and bangladesh_grp, but it cannot repair a
 data model that is too narrow, a fold with an extreme influence, or the effect
 of many group-specific parameters.
-Its trust rule fails on one cell, pupil_grp (int-an), where all chains
-probably missed the same mode.
+Its trust rule fails on one cell, pupil_grp (int-an), where the convergence
+check or $\hat{k}(u)$ warns in every run.
 Where the folds are already similar, balancing adds Monte Carlo variance,
 but more draws remove it, and the self-diagnostic of a run with
 $S = 4000$ predicts this, as on Mh and lsat.
