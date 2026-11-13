@@ -129,7 +129,7 @@ int_link <- function(d, x, y, colour = "grey55", linewidth = 0.3) {
 # marker shows a bias predictor with the wrong sign (|realized bias| >
 # WRONG_SIGN_MIN). Returns a list of three ggplots; the scales from
 # `calib_scales()` let other panels share the legend.
-WRONG_SIGN     <- "bias predictor has the wrong sign"
+WRONG_SIGN     <- "bias predictor: wrong sign"
 WRONG_SIGN_MIN <- 0.1
 
 # ── Figure text size ──
