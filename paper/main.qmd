@@ -2179,6 +2179,11 @@ method and the code that produces the figures, from the results of the R package
 loobench (\url{https://github.com/avehtari/loobench}), which implements every method of this paper.
 The notebook uses some earlier names for the same quantities.
 
+## Acknowledgements
+
+The authors thank Jonah Gabry and Seth Axen for valuable feedback on the manuscript.
+This work was supported by the Research Council of Finland grants (368069 and 372494).
+
 ## References {.unnumbered}
 
 ::: {#refs}
