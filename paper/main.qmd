@@ -683,8 +683,10 @@ in place of $\hat{p}_i$, where $\mu_{\mathrm{bulk}}$ is the mean of the other
 $S - M$ values and $\mu_{\mathrm{tail}}$ the mean of the truncated tail,
 $$
 \mathrm{mcse}_{\mathrm{truncGPD},i}
-  = \frac{\sqrt{\mathrm{Var}_{\mathrm{trunc}}\big(p(y_i \mid \theta_s)\big)}}{\sqrt{S}\;\hat{\mu}_i}.
+  = \frac{\sqrt{\mathrm{Var}_{\mathrm{trunc}}\big(p(y_i \mid \theta_s)\big)}}{\sqrt{\mathrm{ESS}(a_i)}\;\hat{\mu}_i},
 $$
+where $\mathrm{ESS}(a_i)$ is the ESS of the values $p(y_i \mid \theta_s)$ as
+in @eq-delta, limited to at most $S$.
 We call this *truncated generalized Pareto MCSE* (truncGPD MCSE).
 The notebook (Code availability, section *Brute-force*) gives the truncated
 moments in full.
@@ -777,9 +779,9 @@ The influences treat the smoothed weights as fixed, although the smoothing
 makes each weight depend on the others, so the IJ total is an approximation;
 Appendix [-@sec-ij-rss] compares it with the realized SD.
 The fold MCSE is the plug-in MCSE of @Vehtari+etal:PSIS:2024, computed from the
-smoothed weights and mapped to the log scale; the relative ESS of the
-values $p(y_i \mid \theta_s)$, $\mathrm{relESS}_i$, accounts for the
-autocorrelation of the draws.
+smoothed weights and taken to the log scale by the delta method
+(@eq-delta); the relative ESS of the influences $\psi_{i,s}$,
+$\mathrm{relESS}_i$, accounts for the autocorrelation of the draws.
 The total MCSE follows from @eq-ij with these influences.
 
 On its own scale, the mean of the raw weights is unbiased,
@@ -794,7 +796,8 @@ and the bias is upward.
 For the bias predictor we apply the truncated tail model of brute-force to
 the raw weights, before Pareto smoothing.
 The weights have no physical bound, so only $\tau_M$ applies, and the
-squared truncGPD MCSE of the raw weights is divided by $\mathrm{relESS}_i$.
+truncGPD MCSE of the raw weights uses $S\,\mathrm{relESS}_i$ in place of
+$\mathrm{ESS}(a_i)$.
 This truncGPD MCSE is a fold quantity and is used only for the bias
 predictor: the bias of the total is the sum of the fold biases, so the
 covariances between the folds have no effect on it.
@@ -808,17 +811,15 @@ of a fold, $\hat{k}_{\mathrm{psis}}$, is above 0.7
 ```
 **Self-diagnostic of PSIS.**
 $$
-\mathrm{mcse}_{\mathrm{psis},i} =
-  \sqrt{\log\!\Big(1 + \frac{\sum_s \tilde{w}_{i,s}^2\,
-    \big(p(y_i \mid \theta_s) - \hat{p}_i\big)^2}
-    {\mathrm{relESS}_i\,\hat{p}_i^2}\Big)},
+\mathrm{mcse}_{\mathrm{psis},i}^2
+  = \frac{\sum_s \psi_{i,s}^2}{\mathrm{relESS}_i},
 $$
 $$
 \mathrm{mcse}_{\mathrm{total},\mathrm{psis}}^2
   = \frac{\sum_s \big(\sum_i \psi_{i,s}\big)^2}{\mathrm{relESS}(\psi)},
 \qquad
 \mathrm{bias}_{\mathrm{pred},\mathrm{psis},i}
-  = +\frac{\mathrm{mcse}_{\mathrm{truncGPD},i}^2}{2\,\mathrm{relESS}_i} .
+  = +\tfrac{1}{2}\,\mathrm{mcse}_{\mathrm{truncGPD},i}^2 .
 $$
 *Reliability checks:* $\hat{k}_{\mathrm{psis}} \leq 0.7$ for every fold.\
 *Trust rule:* $\mathrm{rmse}_{\mathrm{pred}} < 1\,\mathrm{nat}$ and every
@@ -1032,10 +1033,10 @@ bounded, $N_{i,s} \leq 1/\omega_{\mathrm{f}}$ and
 $D_{i,s} \leq 1/(\omega_{\mathrm{l}} \hat{\lambda}_i)$, so a few extreme
 draws cannot dominate the estimate [@Gronau+etal:2017], and no tail model is needed
 [@Micaletto+Vehtari:2025].
-The fold MCSE is the bridge-sampling MCSE of @Micaletto+Vehtari:2025, the
-delta method (@eq-delta) applied to the two means, each with the ESS of its
-own draws, mapped to the log scale as for PSIS; the two draw sets are
-independent, so the two means have no covariance.
+The fold MCSE is the delta method (@eq-delta) applied to the two means,
+each with the ESS of its own draws, which gives the relative variance of
+@Micaletto+Vehtari:2025; the two draw sets are independent, so the two
+means have no covariance.
 The full-data draws, however, enter every fold through $D_{i,s}$, so the
 fold errors are correlated, and the total MCSE needs the IJ approach.
 The influences $\psi^{\mathrm{f}}_{i,s}$ of the full-data draws are summed
@@ -1049,8 +1050,8 @@ By @eq-biaspred, each of the two logarithms would contribute a Jensen
 term, as in MixIS, with opposite signs.
 The absolute value of their sum is below 0.05 nat on a fold that passes the
 reliability check, because it is at most about half the squared fold MCSE.
-In our experiments the CV bridge showed no detectable finite-$S$ bias
-(@sec-reference-check).
+On folds that pass the reliability checks, the CV bridge showed no
+detectable finite-$S$ bias in our experiments (@sec-reference-check).
 We therefore use no bias predictor.
 Bridge sampling requires that the two posteriors overlap
 [@Meng+Wong:1996; @Gronau+etal:2017], and on folds with a large
@@ -1114,9 +1115,9 @@ $n$ times.
 ```
 **Self-diagnostic of the CV bridge.**
 \begin{align*}
-\mathrm{mcse}_{\mathrm{bridge},i} &=
-  \sqrt{\log\!\Big(1 + \frac{\mathrm{sd}(N_{i,s})^2}{\mathrm{ESS}(N_i)\,\bar{N}_i^2}
-  + \frac{\mathrm{sd}(D_{i,s})^2}{\mathrm{ESS}(D_i)\,\bar{D}_i^2}\Big)},
+\mathrm{mcse}_{\mathrm{bridge},i}^2 &=
+  \frac{\mathrm{sd}(N_{i,s})^2}{\mathrm{ESS}(N_i)\,\bar{N}_i^2}
+  + \frac{\mathrm{sd}(D_{i,s})^2}{\mathrm{ESS}(D_i)\,\bar{D}_i^2},
 \\
 \mathrm{mcse}_{\mathrm{total},\mathrm{bridge}}^2
   &= \frac{\sum_s \big(\sum_i \psi^{\mathrm{f}}_{i,s}\big)^2}
@@ -2235,7 +2236,7 @@ This work was supported by the Research Council of Finland grants (368069 and 37
 | asymmetric interval | 95% interval for the error, wider on the side of $\mathrm{bias}_{\mathrm{pred}}$ | @sec-framework-diag |
 | IJ; $\psi_{i,s}$, $\psi_s$; $\psi^{\mathrm{f}}_{i,s}$, $\psi^{\mathrm{l}}_{i,s}$ | infinitesimal jackknife; influence of draw $s$ on fold $i$ and on the total; influences of the full-data and leave-fold-out draws in the CV bridge | @sec-framework-diag, @sec-methods-new |
 | RSS | root sum of squares of the fold MCSEs | @sec-framework-diag |
-| ESS, relESS; $\mathrm{relESS}_i$ | effective sample size; ESS divided by $S$; relESS of the values $p(y_i \mid \theta_s)$ | @sec-framework-diag, @sec-diag-psis |
+| ESS, relESS; $\mathrm{relESS}_i$ | effective sample size; ESS divided by $S$; relESS of the influences of fold $i$ | @sec-framework-diag, @sec-diag-psis |
 | truncGPD; $p_{\max}$; $\tau$, $\tau_M$, $\tau_{\mathrm{eff}}$ | truncated generalized Pareto MCSE; upper bound of $p(y_i \mid \theta_s)$; truncation points | @sec-diag-bf |
 | $q_{\mathrm{full}}$, $q_{\mathrm{loo}}$; $\hat{\lambda}_i$; $\theta^{\mathrm{f}}_s$, $\theta^{\mathrm{l}}_s$; $\omega_{\mathrm{f}}$, $\omega_{\mathrm{l}}$; $N_{i,s}$, $D_{i,s}$ | unnormalized full-data and leave-fold-out posteriors; CV bridge estimate of $p(y_i \mid y_{-i})$; full-data and leave-fold-out draws; ESS shares; terms of the estimate | @sec-methods-new |
 | cross-density gap $g_i$; MM-mean; $\tilde{\theta}^{\mathrm{f}}_s$, $\tilde{\lambda}_i$ | overlap measure of the CV bridge; shift of the full-data draws; shifted draws and the estimate computed with them | @sec-methods-new |
