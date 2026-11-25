@@ -638,7 +638,9 @@ fig_bf_bounds <- function() {
     geom_point(aes(x = r_hyb, colour = scope, shape = "hybrid"),
                size = 2.4) +
     scale_shape_manual(values = c("physical/soft" = 1, hybrid = 16),
-                       breaks = c("physical/soft", "hybrid"), name = NULL) +
+                       breaks = c("physical/soft", "hybrid"),
+                       labels = c("physical/soft bound alone", expression(p[max])),
+                       name = NULL) +
     scale_colour_manual(values = scol, name = NULL) +
     scale_x_log10() +
     scale_y_continuous(breaks = d$y, labels = cell_lab(d$label),
