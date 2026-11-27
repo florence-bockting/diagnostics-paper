@@ -1662,7 +1662,7 @@ small by up to a factor of two, for example 1.4 against 2.7 nat on
 pupil_grp; these cells lie slightly above the diagonal.
 Counting the covariance between folds matters, because all folds use the same
 draws. Without it, the total MCSE is 0.58--0.95 times the realized SD, and the
-95% interval contains the error in only 83% of the runs (Appendix [-@sec-ij-rss]).
+95% interval contains the error in only 79% of the runs (Appendix [-@sec-ij-rss]).
 The direction of the bias predictor is right: on every cell with a relevant
 bias, both the predicted and the realized bias are positive.
 Its magnitude, however, is usually far too small where $\hat{k}_{\mathrm{psis}} > 0.7$,
@@ -1716,7 +1716,7 @@ It makes the estimate worse on lsat ($+3.3$ to $+3.9$ nat) and Mth ($+2.2$
 to $+3.7$ nat), which agrees with @Riha-Jedhoff-Buerkner-Vehtari:2026 and
 @Bindoff:2026.
 The bias predictor after matching is not usable: its mean over the runs is
-above the realized bias on mcycle_gp (14 against 1.1 nat) and below it on
+above the realized bias on mcycle_gp (23 against 1.1 nat) and below it on
 roaches (27 against 263 nat).
 
 ```{r}
@@ -1745,7 +1745,7 @@ rightly trusted.
 The higher the $\hat{k}_{\mathrm{psis}}$ of a fold before matching, the less
 often matching brings $\hat{k}_w$ below 0.7.
 The check also trusts some biased runs: on sleep, 26 of the 35 trusted runs
-have a PSIS error above 1 nat, and on mcycle_gp 9 of 10.
+have a PSIS error above 1 nat, and on mcycle_gp 11 of 12.
 These errors are at most 2.6 nat.
 On both cells, the bias of PSIS is about 1 nat, and its predicted
 RMSE is too small.
@@ -2489,8 +2489,8 @@ The RSS (open red circles) adds only the fold variances. The IJ total (filled
 blue points) also adds the covariances.
 The left panel shows the ratio of the total MCSE to the realized SD, where 1
 is exactly right.
-The IJ total lies at 0.93--1.18, the RSS at only 0.58--0.95.
-With the RSS, a 95% interval contains the error in only 83% of the runs,
+The IJ total lies at 0.88--1.15, the RSS at only 0.58--0.95.
+With the RSS, a 95% interval contains the error in only 79% of the runs,
 against 95% with the IJ total (right panel).
 
 ```{r}
