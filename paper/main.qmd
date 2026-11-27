@@ -730,7 +730,7 @@ Appendix [-@sec-pmax] provides more details and compares the two choices.
 
 On the probability scale, the mean is unbiased,
 $\mathrm{E}[\hat p_i] = p(y_i \mid y_{-i})$; its logarithm, the fold estimate,
-is not: by ([-@eq-jensen]),
+is not by ([-@eq-jensen]),
 $$
 \mathrm{E}\big[\widehat{\mathrm{elpd}}_{\mathrm{bf},i}\big] = \mathrm{E}\big[\log \hat p_i\big] \le \log p(y_i \mid y_{-i}) = \mathrm{elpd}_i ,
 $$
