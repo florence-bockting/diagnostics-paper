@@ -1662,7 +1662,7 @@ small by up to a factor of two, for example 1.4 against 2.7 nat on
 pupil_grp; these cells lie slightly above the diagonal.
 Counting the covariance between folds matters, because all folds use the same
 draws. Without it, the total MCSE is 0.58--0.95 times the realized SD, and the
-95% interval contains the error in only 79% of the runs (Appendix [-@sec-ij-rss]).
+95% interval contains the error in only 81% of the runs (Appendix [-@sec-ij-rss]).
 The direction of the bias predictor is right: on every cell with a relevant
 bias, both the predicted and the realized bias are positive.
 Its magnitude, however, is usually far too small where $\hat{k}_{\mathrm{psis}} > 0.7$,
@@ -1770,7 +1770,7 @@ skipped.
 ##### How accurate is MixIS?
 MixIS is accurate on ten LOO cells (sleep_t, student_r2d2, roaches_nb, phase3,
 voice, mcycle_gp, Mh, Mtbh, Mth and lsat), within 0.5 nat of the reference,
-and on every integrated cell except pupil_grp, within 0.7 nat.
+and on every integrated cell except pupil_grp, within 0.8 nat.
 It fails in two scenarios.
 *Concentrated fold weights:* for a few folds, the fold weights $v_{i,s}$
 concentrate on a few draws, and the upward bias of the $v$ term is large
@@ -1786,16 +1786,17 @@ This is the case for every LOGO base cell and for sleep.
 @fig-mixis-calib has the same layout as @fig-bf-calib.
 Its trusted % uses the trust rule alone, without the convergence check of the
 mixture run (@sec-framework-diag).
-Almost every cell where MixIS fails is red, and the trust rule rejects every
-run there.
+Almost every cell where MixIS fails is red, and the trust rule rejects almost
+every run there: it trusts two runs on bangladesh_grp and one on
+pupil_sigma_grp.
 The predicted RMSE is above 1 nat even where the bias predictor is far too
 small: on phase2a, for example, the bias predictor gives $+0.9$ nat against a
 bias of $+118$ nat, but the MCSE of 9.2 nat is enough to reject.
-Where MixIS is accurate, 89--100% of runs on the integrated cells are trusted.
-The exception is sleep: its error exceeds 1 nat in 74% of runs, and the trust
-rule trusts 4 runs, each with an error between 1.3 and 4.6 nat.
+Where MixIS is accurate, 91--100% of runs on the integrated cells are trusted.
+The exception is sleep: its error exceeds 1 nat in 65% of runs, and the trust
+rule trusts 4 runs, three of them with an error between 1.9 and 4.2 nat.
 On sleep_grp (int), the predicted RMSE is half of the realized RMSE (0.62
-against 1.24 nat), and 51 of the 89 trusted runs have an error above 1 nat.
+against 1.19 nat), and 44 of the 91 trusted runs have an error above 1 nat.
 
 ```{r}
 #| label: fig-mixis-calib
@@ -1818,7 +1819,8 @@ fig_mixis_calib()
 Where MixIS is accurate, its total MCSE is close to the realized SD on the base
 cells. These green cells lie on the diagonal in the top left panel.
 On the accurate integrated cells, it is also close to the realized SD, except
-on sleep, sleep_grp and roaches, where it is 1.4, 1.8 and 2.4 times too small.
+on sleep, sleep_grp, roaches and pupil_sigma_grp, where it is 1.4 to 1.5 times
+too small.
 Counting the common term correctly is essential: estimated separately, it
 would overstate the total MCSE 15 to 20 times, and treating the folds as
 independent would understate it up to three times.
@@ -1826,9 +1828,8 @@ Where MixIS fails, the predicted error is far too small: the red cells lie far
 above the diagonal in the top right panel.
 Both intervals then rarely contain the error; on the trusted cells, they
 contain it in about 95% of the runs or somewhat fewer.
-The bias predictor has the wrong sign on roaches_p and pupil_grp (hollow
-points in the top middle panel): it predicts about $-7$ nat against a realized
-$+82$ and $+120$ nat.
+The bias predictor has the wrong sign on pupil_grp (hollow points in the top
+middle panel): it predicts about $-7$ nat against a realized $+120$ nat.
 
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
@@ -1852,15 +1853,15 @@ $(6 \times 10^{-8}, 0.998)$ to $(0.0065, 0.0145)$.
 The error falls from 4.4 to 0.5 nat, from above to below the 1-nat
 threshold.
 @fig-bal-calib compares the two methods cell by cell.
-Its realized RMSE is smaller than that of standard MixIS on 26 of the 36
+Its realized RMSE is smaller than that of standard MixIS on 27 of the 36
 cells computed with both.
 It also reduces the error on cells that stay untrusted, for example on
-verbagg_grp from 341 to 66 nat and on roaches_p from 84 to 5.0 nat.
+verbagg_grp from 337 to 66 nat and on roaches_p from 84 to 4.2 nat.
 Balancing repairs the common term, but not a data model that is too
 narrow, a fold with an extreme influence, or many group-specific parameters.
 The bias therefore stays large on phase2a ($+106$ nat; too-narrow data model),
-on the two pupil cells ($+85$ and $+91$ nat; extreme influence), and on the base
-cells of roaches ($+109$ nat) and verbagg_grp ($+65$ nat; many group-specific
+on the two pupil cells ($+71$ and $+119$ nat; extreme influence), and on the base
+cells of roaches ($+110$ nat) and verbagg_grp ($+65$ nat; many group-specific
 parameters).
 
 ```{r}
@@ -1883,7 +1884,7 @@ run is trusted on them.
 On three cells where standard MixIS fails, balancing makes the runs
 trusted: sleep, sleep_grp and bangladesh_grp.
 The exception is pupil_grp (int-an).
-Its bias is $+28.5$ nat, and the predicted RMSE alone trusts 17% of runs.
+Its bias is $+28.2$ nat, and the predicted RMSE alone trusts 20% of runs.
 The balanced mixture run does not converge in most runs.
 The largest $\widehat{R}$ [@Vehtari-Gelman-Simpson-etal:2021] over the
 parameters is above 1.05 in 71 of 100 runs, and $\mathrm{ESS}(u)$ is below
@@ -1898,8 +1899,8 @@ The likely cause is the extreme influence of subject 20, but we have not
 verified this.
 
 The self-diagnostic of bMixIS is better calibrated than that of
-standard MixIS: its predicted RMSE is closer to the realized RMSE on 28 cells,
-and its MCSE is closer to the realized SD on 27 cells. In the right panel of
+standard MixIS: its predicted RMSE is closer to the realized RMSE on 24 cells,
+and its MCSE is closer to the realized SD on 25 cells. In the right panel of
 @fig-bal-calib, most filled points lie closer to 1 than the open ones.
 @fig-bal-cover shows the coverage of the two intervals, with the same
 markers as @fig-bf-cover.
@@ -1922,23 +1923,22 @@ fig_mixis_bal_asym()
 ```
 
 Where the folds are already similar, bMixIS adds Monte Carlo variance.
-On Mh and lsat, the trusted % at $S = 4000$ falls from 100% to 4% and
-from 91% to 50%.
-On pupil_sigma_grp (int-anqu) it falls from 100% to 96%.
+On Mh and lsat, the trusted % at $S = 4000$ falls from 100% to 2% and
+from 93% to 54%.
 This cost is finite-sample variance, which more draws remove.
-With $S = 16000$ the predicted RMSE falls from 1.20 to 0.61 nat on Mh and
-from 1.01 to 0.50 nat on lsat, and all runs are trusted.
+With $S = 16000$ the predicted RMSE falls from 1.19 to 0.61 nat on Mh and
+from 1.00 to 0.50 nat on lsat, and all runs are trusted.
 The runs with $S = 4000$ already predict this.
 Scaling the MCSE as $1/\sqrt{S}$ and the bias predictor as $1/S$ gives
-0.55 and 0.47 nat.
+0.54 and 0.47 nat.
 So the cost of balancing can be predicted before more draws are spent.
 
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
 **Answer to Q4.**
-Balancing reduces the error of MixIS on 26 of 36 cells and improves the
-calibration of its predicted RMSE on 28, at the same cost as MixIS.
+Balancing reduces the error of MixIS on 27 of 36 cells and improves the
+calibration of its predicted RMSE on 24, at the same cost as MixIS.
 Where the folds are already similar, it adds Monte Carlo variance, which
 more draws remove.
 We therefore balance by default.
@@ -2114,7 +2114,7 @@ them.
 We set the weights proportional to
 $\exp(\widehat{\mathrm{elpd}}_{\mathrm{psis},i})$, which balances the
 mixture across the folds.
-Balancing reduces the error on 26 of the 36 cells and repairs the failure
+Balancing reduces the error on 27 of the 36 cells and repairs the failure
 of MixIS on sleep, sleep_grp and bangladesh_grp, but it cannot repair a
 data model that is too narrow, a fold with an extreme influence, or the effect
 of many group-specific parameters.
@@ -2489,8 +2489,8 @@ The RSS (open red circles) adds only the fold variances. The IJ total (filled
 blue points) also adds the covariances.
 The left panel shows the ratio of the total MCSE to the realized SD, where 1
 is exactly right.
-The IJ total lies at 0.88--1.15, the RSS at only 0.58--0.95.
-With the RSS, a 95% interval contains the error in only 79% of the runs,
+The IJ total lies at 0.92--1.17, the RSS at only 0.58--0.95.
+With the RSS, a 95% interval contains the error in only 81% of the runs,
 against 95% with the IJ total (right panel).
 
 ```{r}
