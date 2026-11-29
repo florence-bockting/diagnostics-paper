@@ -2491,7 +2491,7 @@ The left panel shows the ratio of the total MCSE to the realized SD, where 1
 is exactly right.
 The IJ total lies at 0.92--1.17, the RSS at only 0.58--0.95.
 With the RSS, a 95% interval contains the error in only 81% of the runs,
-against 95% with the IJ total (right panel).
+against 94% with the IJ total (right panel).
 
 ```{r}
 #| label: fig-ij-rss
