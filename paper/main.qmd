@@ -1488,7 +1488,7 @@ Brute-force is accurate when the data model fits the data and no fold has an
 extreme influence.
 On 18 of the 19 base cells of this kind, its realized bias is at most
 0.36 nat and its realized RMSE is below 1 nat. For roaches, the bias
-is small ($-0.55$ nat), but the random error is large (SD 1.1 nat).
+is small ($-0.65$ nat), but the random error is large (SD 1.1 nat).
 However, brute-force fails in three scenarios:
 *Too-narrow data model:* a few observations lie far in the tail of their
 predictive distribution. Their values $p(y_i \mid \theta_s)$ then have a heavy
@@ -1515,7 +1515,7 @@ On 16 of the 18 base cells where brute-force is accurate, 82--100% of runs
 are trusted.
 The exceptions are gcse_n_grp and sleep_grp (realized RMSE 0.74 and
 0.68 nat), where the trust rule rejects 100% and 98% of the runs.
-On roaches, rejecting every run is right: its realized RMSE is 1.3 nat,
+On roaches, rejecting every run is right: its realized RMSE is 1.2 nat,
 because of the large random error.
 
 ```{r}
@@ -2478,7 +2478,7 @@ where the leave-fold-out posterior has little mass, and the matched
 estimate then has a large downward bias, in the same direction as brute
 force.
 Applied to every fold of roaches and always kept, moment matching changes
-the error from $-0.55$ to $-12.67$ nat.
+the error from $-0.65$ to $-12.67$ nat.
 
 ### Covariance between folds in the total MCSE {#sec-ij-rss}
 
