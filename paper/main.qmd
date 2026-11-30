@@ -2477,7 +2477,8 @@ On a fold with an extreme tail, the shift can move the draws into a region
 where the leave-fold-out posterior has little mass, and the matched
 estimate then has a large downward bias, in the same direction as brute
 force.
-Applied to every fold of roaches and always kept, moment matching changes
+Applied to the roaches folds with $\hat{k}_{\mathrm{bf}} > 0.7$ and always kept,
+moment matching changes
 the error from $-0.65$ to $-12.67$ nat.
 
 ### Covariance between folds in the total MCSE {#sec-ij-rss}
