@@ -104,7 +104,8 @@ CV methods*: PSIS (@sec-background-psis), PSIS with moment matching
 flag their failures better than their current diagnostics do.
 
 - **Q3.** How accurate are the fast methods, and can their self-diagnostics
-  flag when they are not (@sec-fast)?
+  flag when they are not
+  (Sections -@sec-fast-psis, -@sec-fast-mm and -@sec-fast-mixis)?
 
 Beyond better diagnostics, we ask whether the CV methods themselves can be
 improved. For example, the mixture of MixIS can be difficult to sample from
