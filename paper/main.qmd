@@ -1605,14 +1605,10 @@ the CV bridge, computed from the same draws, is more accurate.
 \end{minipage}}\par
 ```
 
-### Q3: How accurate are the fast methods? {#sec-fast}
+### Q3a: How good is PSIS? {#sec-fast-psis}
 
-In this subsection, we use the self-diagnostics to evaluate the three fast
-methods: PSIS, PSIS with moment matching (PSIS + MM), and MixIS.
+#### How accurate is PSIS?
 
-#### PSIS {#sec-fast-psis}
-
-##### How accurate is PSIS?
 @fig-psis-calib has the same layout as @fig-bf-calib.
 PSIS is accurate where the realized bias (top middle panel) and the realized
 RMSE (top right panel) are small.
@@ -1643,7 +1639,7 @@ in practice PSIS is often accurate enough.
 fig_psis_calib()
 ```
 
-##### Does its self-diagnostic flag when PSIS is wrong?
+#### Does its self-diagnostic flag when PSIS is wrong?
 Yes. In @fig-psis-calib, every cell with a large error is red, and the trust
 rule rejects its runs.
 On most of them, the predicted RMSE alone is already above 1 nat.
@@ -1655,7 +1651,7 @@ The same check also rejects some accurate runs: on Mtbh and roaches_nb
 (realized RMSE 0.5 and 0.33 nat), only 1% and 11% of runs are trusted, and
 only 5 integrated cells are trusted in 91--100% of runs.
 
-##### Does the self-diagnostic give the right sign and magnitude of the error?
+#### Does the self-diagnostic give the right sign and magnitude of the error?
 Where PSIS is accurate, the total MCSE lies close to the realized SD (top
 left panel).
 On the cells with many folds with $\hat{k}_{\mathrm{psis}} > 0.7$, it is too
@@ -1677,7 +1673,7 @@ More draws do not remove this bias: from $S = 4000$ to $S = 16000$, only
 roaches_nb and lsat reduce their bias at the Monte Carlo rate.
 On the cells with a large bias, both intervals rarely contain the error.
 
-##### Can PSIS be repaired?
+#### Can PSIS be repaired?
 Integration removes most of the error.
 The bottom row of @fig-psis-calib shows each base cell with its integrated
 cell.
@@ -1691,7 +1687,7 @@ of the left-out group, and its bias of $+27$ nat is rejected in every run.
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
-**Answer for PSIS.**
+**Answer to Q3a PSIS.**
 PSIS is accurate when every $\hat{k}_{\mathrm{psis}}$ is at most 0.7.
 It can be accurate with a few higher $\hat{k}_{\mathrm{psis}}$, but the trust
 rule then rejects the run.
@@ -1703,9 +1699,9 @@ Integration makes most LOGO cells accurate.
 \end{minipage}}\par
 ```
 
-#### PSIS + MM {#sec-fast-mm}
+### Q3b: How good is PSIS + MM {#sec-fast-mm}
 
-##### Does moment matching improve the PSIS estimate?
+#### Does moment matching improve the PSIS estimate?
 @fig-psis-mm shows the realized SD, the absolute bias and the realized RMSE of
 PSIS (open points) and PSIS + MM (filled points) on log scales, joined by a
 gray line.
@@ -1734,7 +1730,7 @@ roaches (27 against 263 nat).
 fig_psismm_pairs()
 ```
 
-##### Is moment matching useful as a check?
+#### Is moment matching useful as a check?
 Mostly yes.
 On roaches, voice, phase3, nabiximols, Mh and pupil_grp (int-an), 8% or more
 of the folds have $\hat{k}_{\mathrm{psis}} > 0.7$ in almost every run, so the
@@ -1754,7 +1750,7 @@ RMSE is too small.
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
-**Answer for PSIS + MM.**
+**Answer to Q3b PSIS + MM.**
 Moment matching is not a reliable estimator: it does not reliably reduce the
 error, and its bias cannot be predicted.
 As a check, it adds correct trust on 9 of 24 cells, but it also trusts biased
@@ -1766,9 +1762,9 @@ skipped.
 \end{minipage}}\par
 ```
 
-#### MixIS {#sec-fast-mixis}
+### Q3c: How good is MixIS? {#sec-fast-mixis}
 
-##### How accurate is MixIS?
+#### How accurate is MixIS?
 MixIS is accurate on ten LOO cells (sleep_t, student_r2d2, roaches_nb, phase3,
 voice, mcycle_gp, Mh, Mtbh, Mth and lsat), within 0.5 nat of the reference,
 and on every integrated cell except pupil_grp, within 0.8 nat.
@@ -1783,7 +1779,7 @@ sampling ESS of the common weights falls, and the common term is no longer
 reliable (@sec-balanced-mixis).
 This is the case for every LOGO base cell and for sleep.
 
-##### Does its self-diagnostic flag when MixIS is wrong?
+#### Does its self-diagnostic flag when MixIS is wrong?
 @fig-mixis-calib has the same layout as @fig-bf-calib.
 Its trusted % uses the trust rule alone, without the convergence check of the
 mixture run (@sec-framework-diag).
@@ -1816,7 +1812,7 @@ against 1.19 nat), and 44 of the 91 trusted runs have an error above 1 nat.
 fig_mixis_calib()
 ```
 
-##### Does the self-diagnostic give the right sign and magnitude of the error?
+#### Does the self-diagnostic give the right sign and magnitude of the error?
 Where MixIS is accurate, its total MCSE is close to the realized SD on the base
 cells. These green cells lie on the diagonal in the top left panel.
 On the accurate integrated cells, it is also close to the realized SD, except
@@ -1835,7 +1831,7 @@ middle panel): it predicts about $-7$ nat against a realized $+120$ nat.
 ```{=latex}
 \par\noindent\colorbox{black!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
 ```
-**Answer for MixIS.**
+**Answer to Q3c MixIS.**
 MixIS is accurate on more cells than PSIS (RMSE below 1 nat on 18 against 14
 of 35 cells), at the cost of one additional MCMC run.
 Its self-diagnostic is calibrated on the base cells where MixIS works and rejects
