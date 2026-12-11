@@ -52,5 +52,3 @@ quarto render main.qmd --to pdf
 - Paper text and figures:
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), the same license
   as the arXiv preprint.
-- `paper/predoc2cvdiag.cls` is a modified copy of `predoc2.cls` by Yann
-  McLatchie. The MIT license does not cover it.
