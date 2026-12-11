@@ -27,6 +27,9 @@ The case study notebook
 [Cross-validation diagnostics](https://users.aalto.fi/~ave/casestudies/cv_diagnostics/cv_diagnostics.html)
 is the supplementary material of the paper.
 
+The R package [loobench](https://github.com/avehtari/loobench) implements
+every method of the paper.
+
 ## Build the PDF
 
 You need [Quarto](https://quarto.org) and LaTeX (`quarto install tinytex`).
